@@ -1,112 +1,60 @@
-# PassG — Secure Passwords. Smart Passphrases. Unique Usernames.
+# PassG (2027 Edition) — Secure Passwords, Passphrases, Secrets & Audit
 
-PassG is a modern, privacy-first, and cryptographically secure generator tool designed for the security-conscious user. It goes beyond simple random strings to offer a comprehensive suite of identity generation tools: **Quantum-Resistant Passwords**, **Memorable Passphrases**, and **Unique Usernames**.
+PassG is a 100% client-side, air-gapped cryptographic security instrument engineered with **Vite**, **TypeScript**, **Web Crypto**, **OKLCH CSS Color Level 4**, and zero external runtime dependencies. Generate high-entropy passwords, EFF/BIP-39 passphrases, pronounceable secrets, developer tokens, and platform-safe usernames—or audit existing credentials completely offline.
 
-Built entirely with client-side technologies, PassG ensures that **no data ever leaves your browser**.
-
----
-
-## 🛡️ Why Trust PassG?
-
-In an era of data breaches, trusting an online tool with your security credentials is hard. Here is why PassG is different:
-
-1.  **100% Client-Side Execution**: All logic runs locally in your browser. There are **no server calls** to generate passwords. You can even disconnect your internet and use it offline.
-2.  **Cryptographically Secure**: We have **completely eliminated** `Math.random()` from the codebase. PassG exclusively utilizes the browser's `crypto.getRandomValues()` API for _all_ operations—including username generation and UI randomization—ensuring zero predictability.
-3.  **Open Source**: The code is transparent. You can verify exactly how your passwords are generated. We encourage security professionals to audit our code.
-4.  **No Tracking**: We do not use analytics, cookies, or third-party trackers.
+Live deployment target: **Vercel** (`https://pass-g-kohl.vercel.app`)
 
 ---
 
-## 🚀 Features & The "Why" Behind Them
+## Why Trust PassG?
 
-### 1. Password Generator
-
-_Why it's better:_ Most generators just pick random characters. PassG ensures mathematical complexity.
-
-- **Basic Mode**: Generates standard secure passwords (e.g., `aB3$kL9#`).
-  - _Smart Feature_: Automatically excludes "lookalike" characters (like `1`, `l`, `I`, `0`, `O`) to prevent ambiguity when reading passwords.
-- **Advanced Mode (Universal)**: Designed for extreme security requirements.
-  - _Universal Coverage_: Includes characters from extended Unicode ranges (Latin-1, Greek, Cyrillic, Math symbols).
-  - _Balanced Distribution_: Ensures that every enabled character type is represented evenly in the password, minimizing fluctuation and maximizing entropy.
-  - _Guaranteed Complexity_: Algorithms ensure at least one character from every required set (Lower, Upper, Number, Symbol) is present.
-  - _Fisher-Yates Shuffle_: Uses the industry-standard shuffling algorithm to ensure unbiased character distribution.
-
-### 2. Passphrase Generator
-
-_Why it's better:_ Based on the [XKCD 936](https://xkcd.com/936/) philosophy—passwords should be easy for humans to remember but hard for computers to guess.
-
-- **EFF Wordlists**: Uses the Electronic Frontier Foundation's large wordlist for high entropy.
-- **Entropic Shuffle**: We implemented a custom `entropicShuffle` algorithm that combines Fisher-Yates with prime number offsets. This ensures that even if the underlying random number generator had a bias, the shuffling logic introduces an additional layer of unpredictability.
-- **Advanced Options**: Adds capitalization and random number/symbol separators between words (e.g., `Correct4$Horse9#Battery`) to exponentially increase the search space for brute-force attacks.
-
-### 3. Username Generator
-
-_Why it's better:_ Finding a unique username that is safe to use is challenging.
-
-- **Three Modes**:
-  - **Random**: Adjective + Noun combinations (e.g., `NeonDragon`).
-  - **Professional**: Clean, business-ready formats (e.g., `John.Doe`).
-  - **Gamer**: Leetspeak and stylistic prefixes/suffixes (e.g., `xX_Viper_Xx`).
-- **OWASP-Compliant Sanitization**: When you provide a keyword, we sanitize it using OWASP (Open Web Application Security Project) best practices to prevent Injection or XSS attacks if the username is used in vulnerable systems.
-
-### 4. Privacy & Usability
-
-- **Private Mode**: A toggle that disables local history storage. When on, nothing is saved to your browser's LocalStorage.
-- **Entropy Meter**: Real-time feedback on the mathematical strength of your password (measured in bits of entropy).
-- **PWA Support**: Install PassG as a native app on your desktop or mobile. It works offline!
+1. **Air-Gapped by Default**: Zero outbound requests during generation, auditing, QR rendering, batch export, or encrypted vault storage. No analytics, trackers, or third-party font/icon CDNs—fonts (`@fontsource-variable/inter`, `@fontsource-variable/jetbrains-mono`) and inline SVGs are completely self-hosted.
+2. **Unbiased CSPRNG (`crypto.getRandomValues`)**: Zero `Math.random()`. All selection, Fisher-Yates shuffles, and word/character draws use 32-bit rejection sampling (`0x1_0000_0000 - (0x1_0000_0000 % range)`).
+3. **True Information Entropy & Realism**: Computes combinatoric log2 bits (with replacement where applicable) plus multi-tier crack-time estimates (`100/hr` throttled online, `10^4/s` Argon2/bcrypt, `10^11/s` multi-GPU raw hash).
+4. **Encrypted Local Vault (`PBKDF2-SHA256` + `AES-256-GCM`)**: History stays ephemeral in RAM by default. Setting a Vault PIN derives a 256-bit key (`310,000` PBKDF2-SHA256 iterations) with auto-burn TTL (`session`, `15m`, `24h`, `7d`) and a one-click **Panic Wipe** (`RAM + Vault + Output + Clipboard`).
+5. **Strict Security Headers**: Vercel configuration enforces strict CSP (`script-src 'self'`, `style-src 'self'`, zero `'unsafe-inline'`), HSTS, `X-Frame-Options: DENY`, COOP, and CORP.
 
 ---
 
-## 🛠️ Technical Deep Dive
+## Key Capabilities
 
-For the cybersecurity analysts and developers:
-
-- **Entropy Calculation**: We calculate entropy $E = L \times \log_2(R)$, where $L$ is length and $R$ is the pool size. We also apply penalties for repeated characters to give a realistic strength estimate.
-- **Sanitization**: User inputs for usernames are stripped of dangerous characters using regex allowlists (`/[^a-z0-9]/g`), ensuring no malicious scripts can be injected.
-- **Memory Safety**: We use `const` and block scoping to minimize the lifespan of sensitive variables in memory, though browser garbage collection is ultimately managed by the JS engine.
-- **Content Security Policy**: A strict CSP is implemented to prevent XSS attacks and ensure only trusted resources are loaded.
-- **Modern UI Architecture**:
-  - **OKLCH Color Gamut**: Utilizes the perceptual `oklch()` color space for vibrant, accessible, and consistent theming.
+- **Password Studio (`10–20` Normal, default `12` / `8–18` Advanced, default `10`)**: Quick presets per mode, lookalike exclusion (`i, l, 1, L, o, 0, O`), plus Advanced Modal for custom symbol exclusion, non-Latin curated scripts, runtime tofu-filtered emojis, guaranteed character classes, and balanced distribution.
+- **Passphrase Generator (`3–10` words)**: Offline wordlists (**EFF Large 7,776**, **EFF Short 1,296**, **BIP-39 2,048**), separators (`Digit+Symbol`, `-`, `_`, `.`, space), casing styles (`Title`, `lower`, `camel`, `UPPER`, `Random`), and prime-offset `entropicShuffle`.
+- **Pronounceable Mode**: Alternating CV/CVC phonetic syllable blocks (`3–8`) with optional digits, trailing symbol, and capitalization.
+- **Developer Secrets**: Prefixed API Keys (`128/256/512-bit`), Cryptographic Hex, Base64URL Tokens, UUID v4 (Random), UUID v7 (Time-Ordered), WPA3/WPA2 63-char keys, Smart PINs (anti-run/anti-repeat), and 8/10 Base32 Recovery Grids.
+- **Username Studio**: Multi-style generation (`Random`, `Professional`, `Gamer`, custom `{adj}_{noun}{2d}` patterns) with **GitHub**, **Discord**, **X/Twitter**, and **Reddit** rule enforcement and OWASP keyword sanitization.
+- **Offline Password Auditor + Opt-In HIBP**: Offline crack-time scoring, keyboard-walk checks, sequence checks, leetspeak dictionary matching, and calendar-year detection, plus strictly opt-in SHA-1 k-Anonymity HIBP prefix checking.
+- **Workflow Power Tools**: `Intl.Segmenter` colorized syntax tokenizing + **NATO Phonetic** drawer, offline **SVG QR** & `WIFI:` QR export, unique **Batch** export (`.txt`, `.csv`, `.env`, AES-256-GCM `.encrypted.json`), OKLCH themes (`deep-void`, `oled`, `terminal`, `light`), and keyboard shortcuts (`Alt+G`, `Alt+C`, `Alt+X`).
+- **Industry-Ready Metadata & PWA**: Versioned Service Worker cache (`sw.js`), `/site.webmanifest`, `/robots.txt`, `/sitemap.xml`, `/humans.txt`, `/llms.txt`, `/llms-full.txt`, and `/.well-known/security.txt`.
 
 ---
 
-## 🤝 Contributing
-
-This project is **Open Source** and belongs to the community. We believe that security tools should be accessible and improvable by everyone.
-
-**How you can help:**
-
-1.  **Fork the Repository**: Create your own version and experiment.
-2.  **Request Features**: Have an idea for a new generator mode? Open an issue!
-3.  **Report Bugs**: Found a security flaw? Let us know immediately.
-4.  **Submit PRs**: Improve the code, add translations, or fix typos.
-
-### Running Locally
+## Development & Build (Vercel Ready)
 
 ```bash
 git clone https://github.com/tusharbasak97/passG.git
 cd passG
-# Open index.html in your browser. No server needed!
+npm install
+
+# Run unit tests (crypto, entropy, generators, wordlists)
+npm test
+
+# Start local Vite dev server
+npm run dev
+
+# Type-check, build dist/, sync metadata dates & precache sw.js
+npm run build
+
+# Preview production bundle with Vercel-matching security headers
+npm run preview
 ```
 
 ---
 
-## 📜 License
+## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-## 👤 Author
-
-**Tushar Basak** - Cybersecurity Analyst
-
-- **Portfolio**: [bit.ly/m/DataBasak](https://bit.ly/m/DataBasak)
-- **GitHub**: [tusharbasak97](https://github.com/tusharbasak97)
+Licensed under the MIT License — see [LICENSE](LICENSE) (`© 2027 Tushar Basak`).
 
 ---
 
-_Stay Secure. Generate Responsibly._
-
-- Icons from Font Awesome.
-- Fonts from Google Fonts.
+**Tushar Basak** — Cybersecurity Analyst ([GitHub](https://github.com/tusharbasak97))

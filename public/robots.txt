@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pass-g-kohl.vercel.app/sitemap.xml

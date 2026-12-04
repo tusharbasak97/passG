@@ -1,0 +1,41 @@
+# PassG — Complete Technical Reference
+
+> Client-side, air-gapped cryptographic credential generator, security auditor, and encrypted local vault.
+
+## 1. Security & Cryptographic Guarantees
+
+- **Zero Server Execution**: All generation, entropy estimation, QR SVG rendering, and auditing execute locally in browser memory.
+- **Zero `Math.random()`**: Every random decision uses `crypto.getRandomValues()` with 32-bit unsigned integer rejection sampling (`randInt(max)` over `2^32`) to eliminate modulo bias.
+- **Sampling With Replacement**: Passwords guarantee at least 1 character from each active class, then fill remaining positions uniformly with replacement from the combined pool before a Fisher-Yates shuffle.
+- **Exact Keyspace Entropy**: Strength reports compute exact combinatorial entropy $\log_2(N) \times L$ (or exact structural entropy for passphrases, pronounceables, UUIDs, and PINs) and model crack times for:
+  - Online Throttled (`100 guesses / hour`)
+  - Offline Slow Hash / Argon2 / bcrypt (`10,000 guesses / sec`)
+  - Offline Multi-GPU Raw Hash (`10^11 guesses / sec`)
+- **Zero Plaintext History at Rest**: By default, history stays strictly in volatile session RAM. Users may opt into persistent history protected by Web Crypto **PBKDF2-SHA256** (310,000 iterations, random 128-bit salt) + **AES-256-GCM** (random 96-bit IV per save) with configurable Auto-Burn TTL (`session`, `15m`, `24h`, `7d`) and a one-click **Panic Wipe**.
+- **Strict Content Security Policy & Self-Hosted Assets**: Self-hosted variable `Inter` and `JetBrains Mono` fonts, inline SVG icon sprite, zero external trackers, and strict `script-src 'self'`.
+- **Opt-In HIBP k-Anonymity**: The `Audit` tab runs offline by default; clicking `Check Breach (HIBP k-Anonymity)` computes SHA-1 locally and fetches `https://api.pwnedpasswords.com/range/<5-char-prefix>` with `Add-Padding: true`.
+
+## 2. Generator Modes & URL Shortcuts
+
+Launch directly into any mode using query parameters:
+
+- `/?type=password` — Basic (`10–20` chars, default `12`, lookalike-free) & Advanced/Universal (`8–18` chars, default `10`, safe symbols, extended symbols, curated non-Latin scripts, sanitized emojis, custom exclusions).
+- `/?type=passphrase` — `3–10` words across EFF Large (`7,776`), EFF Short (`1,296`), and BIP-39 (`2,048`) wordlists; separators (`digit-symbol`, `-`, `_`, `.`, space); casing (`title`, `lower`, `camel`, `upper`, `random`); optional prime-offset `entropicShuffle`.
+- `/?type=pronounceable` — Alternating CV-CV / CVC syllable blocks (`3–8`), optional capitalization, digits, and trailing symbols.
+- `/?type=secrets` — API keys with custom prefixes, 128/256/512-bit Hex and Base64URL, RFC 9562 UUID v4 and time-ordered UUID v7, 63-char WPA3/WPA2 Wi-Fi passkeys, Smart PINs (`4–12` digits blocking sequences/repeats), and 8/10-code Recovery Grids.
+- `/?type=username` — Random, Professional, Gamer, and Custom Pattern (`{adj}_{noun}{2d}`) with OWASP keyword sanitization and platform presets (`Any`, `GitHub`, `Discord`, `X`, `Reddit`).
+- `/?type=audit` — Instant offline analyzer checking keyboard walks, year/date patterns, repetitions, sequential runs, and leetspeak dictionary words.
+
+## 3. Keyboard Shortcuts & Utilities
+
+- `Alt + G`: Generate new credential
+- `Alt + C`: Copy active output to clipboard (with optional 30s auto-clear countdown)
+- `Alt + X`: Clear history (with confirmation modal)
+- `Escape`: Dismiss active modal `<dialog>`
+- **Tools**: Step-back Undo ring buffer (up to 30 outputs), NATO Phonetic readout, zero-network SVG QR code handoff (`WIFI:` & raw secret), and Batch Generator (`5/10/25` items) exporting `.txt`, `.csv`, `.env`, or AES-256-GCM `.encrypted.json`.
+
+## 4. Themes & Standards
+
+- **Themes**: `Deep Void` (default dark), `OLED Pure Black`, `Terminal Green/Amber`, and `High-Contrast Light` powered by OKLCH tokens, `color-scheme`, `light-dark()`, Display-P3 accents, and Forced Colors support.
+- **Discovery Files**: `/llms.txt`, `/llms-full.txt`, `/humans.txt`, `/robots.txt`, `/sitemap.xml`, `/site.webmanifest`, `/.well-known/security.txt`, and root-scoped `/sw.js`.
+- **Author**: Tushar Basak — Cybersecurity Analyst ([GitHub](https://github.com/tusharbasak97) · [Portfolio](https://bit.ly/m/DataBasak)).

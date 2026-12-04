@@ -1,0 +1,5 @@
+Contact: https://github.com/tusharbasak97/passG/security/advisories/new
+Expires: 2027-12-04T18:58:22Z
+Preferred-Languages: en
+Canonical: https://pass-g-kohl.vercel.app/.well-known/security.txt
+Policy: https://github.com/tusharbasak97/passG#readme

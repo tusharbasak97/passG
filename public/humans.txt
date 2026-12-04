@@ -1,0 +1,16 @@
+/* TEAM */
+Author & Cybersecurity Analyst: Tushar Basak
+GitHub: https://github.com/tusharbasak97
+Portfolio: https://bit.ly/m/DataBasak
+Location: India
+
+/* THANKS */
+Electronic Frontier Foundation (EFF) — Diceware Large & Short Wordlists
+Bitcoin BIP-0039 — English Mnemonic Wordlist (via @scure/bip39)
+Fontsource — Self-hosted Inter & JetBrains Mono variable fonts
+uqr — Zero-dependency SVG QR encoder
+
+/* SITE */
+Last update: 2026-12-04
+Standards: HTML5, CSS Color Level 4 (OKLCH), Cascade Layers, Native Dialog & Popover APIs, Web Crypto API (CSPRNG & AES-256-GCM), Progressive Web App
+Source: https://github.com/tusharbasak97/passG

@@ -1,470 +1,798 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="deep-void">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0d1226" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self';"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.pwnedpasswords.com; object-src 'none'; base-uri 'self'; form-action 'self';"
     />
+    <title>PassG — Cryptographic Passwords, Passphrases, Secrets &amp; Audit</title>
     <meta
       name="description"
-      content="PassG by Cybersecurity Analyst Tushar Basak helps you generate quantum-grade, complex passwords instantly across lowercase, uppercase, numbers, symbols, and global scripts."
+      content="PassG by Cybersecurity Analyst Tushar Basak: 100% client-side, air-gapped cryptographic generator for passwords, Diceware/BIP-39 passphrases, pronounceables, developer secrets, usernames, offline security auditing, QR handoff, and AES-256-GCM encrypted vault history."
     />
     <meta
       name="keywords"
-      content="password generator,strong password,super strong,create strong,complex password,strong password generator,super strong password,generate strong password,password generator digit,complex password generator,random password,strong passwords,store passwords,random password generator,weak weak good,good strong strong,paste password press,clipboard paste password,Tushar Basak,Tushar Basak Cybersecurity,Tushar Basak Portfolio,explore products,privileged access,customer experience,back customer,userfriendly interface simplifies,services provide challenges,customer experience customer,senior iam manager,access management tasks,password generate,lowercase letters,secure passwords,lastpass password generator,resource center support,generator creates random,generate strong passwords,store passwords digital,password manager,password managers,passwords password,long random unique,strong passwords cisa,couldnt log email,emma alarmed received,alert bank confirming"
+      content="password generator, passphrase generator, diceware, bip39, uuid v7, cryptographic secrets, password auditor, web crypto aes-gcm, offline pwa, tushar basak"
     />
-    <meta name="theme-color" content="#050b18" />
+    <meta name="author" content="Tushar Basak" />
     <link rel="canonical" href="https://pass-g-kohl.vercel.app/" />
-    <link
-      rel="apple-touch-icon"
-      sizes="180x180"
-      href="assets/images/apple-touch-icon.png"
+    <link rel="author" href="/humans.txt" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Icons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/assets/images/favicon-96x96.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/images/favicon-16x16.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PassG" />
+    <meta property="og:title" content="PassG — Zero-Knowledge Security Instrument" />
+    <meta
+      property="og:description"
+      content="Generate cryptographic passwords, Diceware/BIP-39 passphrases, developer secrets, and usernames 100% client-side with offline auditing and AES-256-GCM vault encryption."
     />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="32x32"
-      href="assets/images/favicon-32x32.png"
+    <meta property="og:url" content="https://pass-g-kohl.vercel.app/" />
+    <meta property="og:image" content="https://pass-g-kohl.vercel.app/assets/images/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="PassG — Zero-Knowledge Security Instrument" />
+    <meta
+      name="twitter:description"
+      content="100% client-side cryptographic passwords, passphrases, secrets, usernames, offline audit, and QR handoff."
     />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="16x16"
-      href="assets/images/favicon-16x16.png"
-    />
-    <link rel="shortcut icon" href="favicon.ico" />
-    <link rel="manifest" href="assets/site.webmanifest" />
-    <title>PassG — Strongest Password Generator</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
-      integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    />
-    <link rel="stylesheet" href="css/styles.css" />
+    <meta name="twitter:image" content="https://pass-g-kohl.vercel.app/assets/images/og-image.png" />
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "PassG",
+        "url": "https://pass-g-kohl.vercel.app/",
+        "applicationCategory": "SecurityApplication",
+        "operatingSystem": "All",
+        "browserRequirements": "Requires Web Crypto API",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Tushar Basak",
+          "url": "https://github.com/tusharbasak97"
+        }
+      }
+    </script>
   </head>
   <body>
-    <!-- SVG definitions for checkbox symbols -->
-    <svg xmlns="http://www.w3.org/2000/svg" class="hidden">
-      <symbol id="checkmark-adv" viewBox="0 0 24 24">
-        <path
-          stroke-linecap="round"
-          stroke-miterlimit="10"
-          fill="none"
-          d="M22.9 3.7l-15.2 16.6-6.6-7.1"
-        ></path>
+    <!-- Inline SVG Sprite (zero external icon CDN dependency) -->
+    <svg xmlns="http://www.w3.org/2000/svg" class="hidden" aria-hidden="true">
+      <symbol id="icon-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        <path d="m9 12 2 2 4-4" />
+      </symbol>
+      <symbol id="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+      </symbol>
+      <symbol id="icon-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 7v6h6" />
+        <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
+      </symbol>
+      <symbol id="icon-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" />
+        <rect x="14" y="3" width="7" height="7" />
+        <rect x="3" y="14" width="7" height="7" />
+        <path d="M14 14h3v3h-3zM17 17h4v4h-4zM14 21h1M21 14v1" />
+      </symbol>
+      <symbol id="icon-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="4" y1="21" x2="4" y2="14" />
+        <line x1="4" y1="10" x2="4" y2="3" />
+        <line x1="12" y1="21" x2="12" y2="12" />
+        <line x1="12" y1="8" x2="12" y2="3" />
+        <line x1="20" y1="21" x2="20" y2="16" />
+        <line x1="20" y1="12" x2="20" y2="3" />
+        <line x1="1" y1="14" x2="7" y2="14" />
+        <line x1="9" y1="8" x2="15" y2="8" />
+        <line x1="17" y1="16" x2="23" y2="16" />
+      </symbol>
+      <symbol id="icon-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </symbol>
+      <symbol id="icon-batch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="8" y="2" width="13" height="13" rx="2" />
+        <path d="M5 8H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1" />
+      </symbol>
+      <symbol id="icon-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
       </symbol>
     </svg>
 
-    <main class="app" role="main">
+    <div class="app-shell">
       <header class="hero">
         <h1>PassG</h1>
         <p class="lead">
           Secure Passwords. Smart Passphrases. Unique Usernames.
         </p>
-        <div class="hero-badges">
-          <div class="secured-badge" aria-label="Secured by Tushar Basak">
-            <i class="fas fa-shield-halved" aria-hidden="true"></i>
+        <div class="hero-bar">
+          <div class="secured-badge" aria-label="Secured air-gapped Web Crypto">
+            <svg class="icon" aria-hidden="true"><use href="#icon-shield" /></svg>
             <span>Secured</span>
           </div>
-          <div class="slider-checkbox hero-private">
-            <input
-              class="switch"
-              type="checkbox"
-              id="privateMode"
-              name="privateMode"
-              value="private"
-            />
-            <label for="privateMode">
-              <span class="switch-x-text">Private </span>
-              <span class="switch-x-toggletext">
-                <span class="switch-x-unchecked"
-                  ><span class="switch-x-hiddenlabel">Unchecked: </span
-                  >Off</span
-                >
-                <span class="switch-x-checked"
-                  ><span class="switch-x-hiddenlabel">Checked: </span>On</span
-                >
-              </span>
-            </label>
-          </div>
+
+          <button
+            type="button"
+            id="privateSwitch"
+            class="switch-btn"
+            role="switch"
+            aria-checked="false"
+            aria-label="Private session mode"
+          >
+            <span>Private</span>
+            <span class="switch-track" aria-hidden="true">
+              <span class="switch-thumb"></span>
+            </span>
+            <span id="privateSwitchState" class="switch-state">Off</span>
+          </button>
+
+          <label class="sr-only" for="themeSelect">Color theme</label>
+          <select id="themeSelect" class="theme-select" aria-label="Color theme">
+            <option value="deep-void">Theme: Deep Void</option>
+            <option value="oled">Theme: OLED Black</option>
+            <option value="terminal">Theme: Terminal</option>
+            <option value="light">Theme: High-Contrast Light</option>
+          </select>
         </div>
       </header>
 
-      <section class="card generator" aria-labelledby="gen-title">
-        <div class="card-header">
-          <div class="generator-type-selector">
-            <div class="custom-dropdown" id="customDropdown">
-              <div
-                class="dropdown-trigger"
-                tabindex="0"
-                role="button"
-                aria-haspopup="listbox"
-                aria-expanded="false"
-              >
-                <span class="selected-text">Password</span>
-                <div class="arrow"></div>
-              </div>
-              <ul class="dropdown-options" role="listbox">
-                <li
-                  class="dropdown-option selected"
-                  data-value="password"
-                  role="option"
-                  aria-selected="true"
-                >
-                  Password
-                </li>
-                <li
-                  class="dropdown-option"
-                  data-value="passphrase"
-                  role="option"
-                  aria-selected="false"
-                >
-                  Passphrase
-                </li>
-                <li
-                  class="dropdown-option"
-                  data-value="username"
-                  role="option"
-                  aria-selected="false"
-                >
-                  Username
-                </li>
-              </ul>
-            </div>
-            <select
-              id="generatorType"
-              class="sr-only hidden"
-              aria-hidden="true"
-              tabindex="-1"
+      <main class="workspace-grid">
+        <section class="card" aria-label="Credential instrument">
+          <!-- WAI-ARIA Segmented Mode Tabs -->
+          <div class="mode-tablist-wrap">
+            <div
+              id="modeTablist"
+              class="mode-tablist"
+              role="tablist"
+              aria-label="Generator and security modes"
             >
-              <option value="password">Password</option>
-              <option value="passphrase">Passphrase</option>
-              <option value="username">Username</option>
-            </select>
-            <span class="generator-label">Generator</span>
+              <button type="button" role="tab" id="tab-password" data-mode="password" class="mode-tab" aria-selected="true">
+                Password
+              </button>
+              <button type="button" role="tab" id="tab-passphrase" data-mode="passphrase" class="mode-tab" aria-selected="false" tabindex="-1">
+                Passphrase
+              </button>
+              <button type="button" role="tab" id="tab-pronounceable" data-mode="pronounceable" class="mode-tab" aria-selected="false" tabindex="-1">
+                Pronounceable
+              </button>
+              <button type="button" role="tab" id="tab-secrets" data-mode="secrets" class="mode-tab" aria-selected="false" tabindex="-1">
+                Secrets
+              </button>
+              <button type="button" role="tab" id="tab-username" data-mode="username" class="mode-tab" aria-selected="false" tabindex="-1">
+                Username
+              </button>
+              <button type="button" role="tab" id="tab-audit" data-mode="audit" class="mode-tab" aria-selected="false" tabindex="-1">
+                Audit
+              </button>
+            </div>
           </div>
-          <div class="actions">
-            <button id="copyBtn" class="btn" title="Copy (Alt+C)">Copy</button>
-          </div>
-        </div>
 
-        <div class="card-body">
-          <div class="output">
+          <!-- Shared Output & Action Bar (hidden when Audit tab is active) -->
+          <div id="sharedOutputArea" class="output-box">
             <div
               id="passwordOutput"
               class="output-display"
               role="status"
               aria-live="polite"
-              aria-label="generated output"
+              aria-label="Generated credential output"
               tabindex="0"
             ></div>
-          </div>
 
-          <!-- Password Controls -->
-          <div id="passwordControls" class="controls">
-            <label class="range-label" for="length"
-              >Length: <span id="lengthVal">12</span></label
-            >
-            <input
-              type="range"
-              id="length"
-              min="10"
-              max="20"
-              value="12"
-              aria-label="Password length slider"
-            />
-
-            <div class="generate-row">
-              <div class="checkbox-wrapper">
-                <input
-                  type="checkbox"
-                  class="promoted-input-checkbox"
-                  id="advancedMode"
-                />
-                <svg><use xlink:href="#checkmark-adv" /></svg>
-                <label for="advancedMode"> Advanced Mode </label>
+            <div class="output-toolbar">
+              <div class="btn-group">
+                <button type="button" id="undoBtn" class="btn sm" disabled aria-label="Undo to previous output">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-undo" /></svg>
+                  <span>Undo</span>
+                </button>
+                <button type="button" id="phoneticBtn" class="btn sm" aria-expanded="false" aria-controls="phoneticDrawer">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-volume" /></svg>
+                  <span>Phonetic</span>
+                </button>
+                <button type="button" id="qrBtn" class="btn sm" aria-haspopup="dialog">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-qr" /></svg>
+                  <span>QR</span>
+                </button>
+                <button type="button" id="batchBtn" class="btn sm" aria-haspopup="dialog">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-batch" /></svg>
+                  <span>Batch</span>
+                </button>
               </div>
-              <div class="advanced-actions">
-                <button
-                  id="openAdvancedOptions"
-                  class="btn ghost desktop-options-btn"
-                  type="button"
-                  aria-haspopup="dialog"
-                >
-                  Options
+
+              <div class="btn-group">
+                <label class="field-label" for="autoClearCheck">
+                  <input type="checkbox" id="autoClearCheck" />
+                  <span>Auto-clear 30s</span>
+                </label>
+                <span id="clipboardCountdown" class="clipboard-timer hidden" aria-live="off"></span>
+                <button type="button" id="copyBtn" class="btn">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-copy" /></svg>
+                  <span>Copy</span>
                 </button>
-                <button
-                  id="openAdvancedOptionsMobile"
-                  class="btn ghost mobile-options-btn"
-                  type="button"
-                  aria-haspopup="dialog"
-                  aria-label="Advanced Options"
-                >
-                  <i class="fas fa-cog"></i>
-                </button>
-                <button
-                  id="generateBtn"
-                  class="btn primary"
-                  title="Generate (Alt+G)"
-                  data-generate
-                  type="button"
-                >
+                <button type="button" id="generateBtn" class="btn primary" data-generate>
                   Generate
                 </button>
               </div>
             </div>
+
+            <div id="phoneticDrawer" class="phonetic-box hidden" aria-label="NATO phonetic readout"></div>
+
+            <div id="strengthBox" class="strength-box">
+              <div class="meter-row">
+                <div id="strengthMeter" class="meter" aria-hidden="true">
+                  <div class="meter-fill"></div>
+                </div>
+                <div id="strengthText" class="strength-text">Entropy: — bits</div>
+              </div>
+              <div class="crack-grid" aria-label="Estimated crack times">
+                <div class="crack-cell">
+                  <span class="crack-label">Online Throttled (100/hr)</span>
+                  <span id="crackOnline" class="crack-value">—</span>
+                </div>
+                <div class="crack-cell">
+                  <span class="crack-label">Offline Argon2/bcrypt (10⁴/s)</span>
+                  <span id="crackSlow" class="crack-value">—</span>
+                </div>
+                <div class="crack-cell">
+                  <span class="crack-label">Multi-GPU Raw Hash (10¹¹/s)</span>
+                  <span id="crackGpu" class="crack-value">—</span>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <!-- Passphrase Controls -->
-          <div id="passphraseControls" class="controls hidden">
-            <label class="range-label" for="wordCount"
-              >Word Count: <span id="wordCountVal">3</span></label
-            >
-            <input
-              type="range"
-              id="wordCount"
-              min="3"
-              max="6"
-              value="3"
-              aria-label="Passphrase word count slider"
-            />
+          <div class="tab-panels">
+          <!-- Panel 1: Password -->
+          <div id="panel-password" role="tabpanel" aria-labelledby="tab-password" class="controls-grid">
+            <label class="field-label" for="pwdLength">
+              <span>Length</span>
+              <span id="pwdLengthVal" class="mono">12</span>
+            </label>
+            <input type="range" id="pwdLength" min="10" max="20" value="12" aria-label="Password length slider" />
 
-            <div class="generate-row">
-              <div class="checkbox-wrapper">
+            <div class="preset-chips" role="group" aria-label="Quick length presets">
+              <button type="button" class="chip-btn" data-pwd-preset="10" aria-pressed="false">10</button>
+              <button type="button" class="chip-btn" data-pwd-preset="12" aria-pressed="true">12</button>
+              <button type="button" class="chip-btn" data-pwd-preset="14" aria-pressed="false">14</button>
+              <button type="button" class="chip-btn" data-pwd-preset="16" aria-pressed="false">16</button>
+              <button type="button" class="chip-btn" data-pwd-preset="18" aria-pressed="false">18</button>
+              <button type="button" class="chip-btn" data-pwd-preset="20" aria-pressed="false">20</button>
+            </div>
+
+            <div class="option-grid">
+              <label class="check-card" for="pwdAdvancedToggle">
+                <input type="checkbox" id="pwdAdvancedToggle" />
+                <span class="check-meta">
+                  <span class="check-title">Advanced Mode</span>
+                  <span class="check-hint">Extended symbols, scripts, emojis</span>
+                </span>
+              </label>
+
+              <label class="check-card" for="pwdLookalikeToggle">
+                <input type="checkbox" id="pwdLookalikeToggle" checked />
+                <span class="check-meta">
+                  <span class="check-title">Exclude Lookalikes</span>
+                  <span class="check-hint">Omit i, l, 1, L, o, 0, O</span>
+                </span>
+              </label>
+            </div>
+
+            <div class="field-row">
+              <span class="muted" id="pwdPoolSummary">Pool: — chars (CSPRNG with replacement)</span>
+              <button type="button" id="openAdvancedOptionsBtn" class="btn sm hidden" aria-haspopup="dialog">
+                <svg class="icon" aria-hidden="true"><use href="#icon-sliders" /></svg>
+                <span>Character Sets</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Panel 2: Passphrase -->
+          <div id="panel-passphrase" role="tabpanel" aria-labelledby="tab-passphrase" class="controls-grid" hidden>
+            <label class="field-label" for="wordCount">
+              <span>Word Count</span>
+              <span id="wordCountVal" class="mono">4</span>
+            </label>
+            <input type="range" id="wordCount" min="3" max="10" value="4" aria-label="Passphrase word count slider" />
+
+            <div class="two-col-grid">
+              <label class="controls-grid" for="wordlistSelect">
+                <span class="field-label">Wordlist</span>
+                <select id="wordlistSelect" class="select-input">
+                  <option value="eff-large">EFF Large (7,776 words)</option>
+                  <option value="eff-short">EFF Short (1,296 words)</option>
+                  <option value="bip39">BIP-39 English (2,048 words)</option>
+                </select>
+              </label>
+
+              <label class="controls-grid" for="separatorSelect">
+                <span class="field-label">Separator</span>
+                <select id="separatorSelect" class="select-input">
+                  <option value="digit-symbol">Digit + Symbol (e.g. 7$)</option>
+                  <option value="hyphen">Hyphen (-)</option>
+                  <option value="underscore">Underscore (_)</option>
+                  <option value="dot">Dot (.)</option>
+                  <option value="space">Space ( )</option>
+                </select>
+              </label>
+
+              <label class="controls-grid" for="casingSelect">
+                <span class="field-label">Word Casing</span>
+                <select id="casingSelect" class="select-input">
+                  <option value="title">Title Case</option>
+                  <option value="lower">lowercase</option>
+                  <option value="camel">camelCase</option>
+                  <option value="upper">UPPERCASE</option>
+                  <option value="random">Random Case</option>
+                </select>
+              </label>
+
+              <label class="check-card" for="entropicShuffleCheck">
+                <input type="checkbox" id="entropicShuffleCheck" checked />
+                <span class="check-meta">
+                  <span class="check-title">Entropic Shuffle</span>
+                  <span class="check-hint">Prime-offset permutation passes</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Panel 3: Pronounceable -->
+          <div id="panel-pronounceable" role="tabpanel" aria-labelledby="tab-pronounceable" class="controls-grid" hidden>
+            <label class="field-label" for="syllableCount">
+              <span>Syllable Blocks</span>
+              <span id="syllableCountVal" class="mono">4</span>
+            </label>
+            <input type="range" id="syllableCount" min="3" max="8" value="4" aria-label="Syllable block count slider" />
+
+            <div class="two-col-grid">
+              <label class="controls-grid" for="pronSepSelect">
+                <span class="field-label">Block Separator</span>
+                <select id="pronSepSelect" class="select-input">
+                  <option value="-">Hyphen (-)</option>
+                  <option value="_">Underscore (_)</option>
+                  <option value=".">Dot (.)</option>
+                  <option value="">None</option>
+                </select>
+              </label>
+
+              <div class="option-grid">
+                <label class="check-card" for="pronDigitsCheck">
+                  <input type="checkbox" id="pronDigitsCheck" checked />
+                  <span class="check-meta"><span class="check-title">Digits (10–99)</span></span>
+                </label>
+                <label class="check-card" for="pronSymbolCheck">
+                  <input type="checkbox" id="pronSymbolCheck" checked />
+                  <span class="check-meta"><span class="check-title">Trailing Symbol</span></span>
+                </label>
+                <label class="check-card" for="pronCapCheck">
+                  <input type="checkbox" id="pronCapCheck" checked />
+                  <span class="check-meta"><span class="check-title">Capitalize</span></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 4: Developer & Crypto Secrets -->
+          <div id="panel-secrets" role="tabpanel" aria-labelledby="tab-secrets" class="controls-grid" hidden>
+            <div class="two-col-grid">
+              <label class="controls-grid" for="secretKindSelect">
+                <span class="field-label">Secret Type</span>
+                <select id="secretKindSelect" class="select-input">
+                  <option value="api-key">Prefixed API Key</option>
+                  <option value="hex">Cryptographic Hex</option>
+                  <option value="base64url">Base64URL Token</option>
+                  <option value="uuid-v4">UUID v4 (Random)</option>
+                  <option value="uuid-v7">UUID v7 (Time-Ordered)</option>
+                  <option value="wpa3">WPA3 / WPA2 Wi-Fi Key (63-char)</option>
+                  <option value="pin">Smart PIN (Anti-Run/Repeat)</option>
+                  <option value="recovery-grid">Recovery Code Grid (8 or 10)</option>
+                </select>
+              </label>
+
+              <div id="secretBitsGroup" class="controls-grid">
+                <span class="field-label">Bit Strength</span>
+                <select id="secretBitsSelect" class="select-input">
+                  <option value="128">128-bit</option>
+                  <option value="256" selected>256-bit</option>
+                  <option value="512">512-bit</option>
+                </select>
+              </div>
+
+              <label id="secretPrefixGroup" class="controls-grid" for="secretPrefixInput">
+                <span class="field-label">Key Prefix</span>
+                <input type="text" id="secretPrefixInput" class="text-input mono" value="sk_live_" maxlength="20" placeholder="e.g. sk_live_" />
+              </label>
+
+              <div id="secretPinGroup" class="controls-grid hidden">
+                <label class="field-label" for="secretPinLength">
+                  <span>PIN Length</span>
+                  <span id="secretPinLengthVal" class="mono">6</span>
+                </label>
+                <input type="range" id="secretPinLength" min="4" max="12" value="6" />
+              </div>
+
+              <label id="secretRecoveryGroup" class="controls-grid hidden" for="secretRecoveryCount">
+                <span class="field-label">Code Count</span>
+                <select id="secretRecoveryCount" class="select-input">
+                  <option value="8">8 Backup Codes</option>
+                  <option value="10">10 Backup Codes</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <!-- Panel 5: Username Studio -->
+          <div id="panel-username" role="tabpanel" aria-labelledby="tab-username" class="controls-grid" hidden>
+            <div class="option-grid" role="group" aria-label="Username styles">
+              <label class="check-card" for="usernameStyleRandom">
+                <input type="checkbox" id="usernameStyleRandom" data-username-style value="random" checked />
+                <span class="check-meta">
+                  <span class="check-title">Random</span>
+                  <span class="check-hint">Adjective + Noun</span>
+                </span>
+              </label>
+              <label class="check-card" for="usernameStyleProfessional">
+                <input type="checkbox" id="usernameStyleProfessional" data-username-style value="professional" />
+                <span class="check-meta">
+                  <span class="check-title">Professional</span>
+                  <span class="check-hint">first.last / flast</span>
+                </span>
+              </label>
+              <label class="check-card" for="usernameStyleGamer">
+                <input type="checkbox" id="usernameStyleGamer" data-username-style value="gamer" />
+                <span class="check-meta">
+                  <span class="check-title">Gamer</span>
+                  <span class="check-hint">Leetspeak &amp; tags</span>
+                </span>
+              </label>
+              <label class="check-card" for="usernameStyleCustom">
+                <input type="checkbox" id="usernameStyleCustom" data-username-style value="custom" />
+                <span class="check-meta">
+                  <span class="check-title">Pattern</span>
+                  <span class="check-hint">{adj}_{noun}{2d}</span>
+                </span>
+              </label>
+            </div>
+
+            <div class="two-col-grid">
+              <label class="controls-grid" for="usernamePlatformSelect">
+                <span class="field-label">Platform Preset</span>
+                <select id="usernamePlatformSelect" class="select-input">
+                  <option value="any">Any Platform</option>
+                  <option value="github">GitHub (a-z0-9-, max 39)</option>
+                  <option value="discord">Discord (lowercase a-z0-9_., 2–32)</option>
+                  <option value="x">X / Twitter (a-z0-9_, 4–15)</option>
+                  <option value="reddit">Reddit (a-z0-9_-, 3–20)</option>
+                </select>
+              </label>
+
+              <label class="controls-grid" for="usernameKeyword">
+                <span class="field-label">Keyword (Optional — OWASP sanitized)</span>
                 <input
-                  type="checkbox"
-                  class="promoted-input-checkbox"
-                  id="passphraseAdvanced"
+                  type="text"
+                  id="usernameKeyword"
+                  class="text-input"
+                  maxlength="32"
+                  placeholder="e.g. Tushar Basak"
                 />
-                <svg><use xlink:href="#checkmark-adv" /></svg>
-                <label for="passphraseAdvanced"> Advanced Mode </label>
-              </div>
-              <button
-                class="btn primary"
-                title="Generate (Alt+G)"
-                data-generate
-                type="button"
-              >
-                Generate
-              </button>
+              </label>
             </div>
+
+            <label id="usernamePatternGroup" class="controls-grid hidden" for="usernamePatternInput">
+              <span class="field-label">Custom Pattern ({adj}, {noun}, {kw}, {2d}, {3d}, {4d})</span>
+              <input type="text" id="usernamePatternInput" class="text-input mono" value="{adj}_{noun}{2d}" maxlength="64" />
+            </label>
           </div>
 
-          <!-- Username Controls -->
-          <div id="usernameControls" class="controls hidden">
-            <div
-              class="username-styles"
-              role="group"
-              aria-label="Username style"
-            >
-              <label class="username-style-option" for="usernameStyleRandom">
-                <div class="checkbox-wrapper">
-                  <input
-                    type="checkbox"
-                    class="promoted-input-checkbox"
-                    id="usernameStyleRandom"
-                    name="usernameStyle"
-                    value="random"
-                    data-username-style
-                    checked
-                  />
-                  <svg><use xlink:href="#checkmark-adv" /></svg>
-                  <span class="checkbox-label"> Random </span>
-                </div>
-              </label>
-              <label
-                class="username-style-option"
-                for="usernameStyleProfessional"
-              >
-                <div class="checkbox-wrapper">
-                  <input
-                    type="checkbox"
-                    class="promoted-input-checkbox"
-                    id="usernameStyleProfessional"
-                    name="usernameStyle"
-                    value="professional"
-                    data-username-style
-                  />
-                  <svg><use xlink:href="#checkmark-adv" /></svg>
-                  <span class="checkbox-label"> Professional </span>
-                </div>
-              </label>
-              <label class="username-style-option" for="usernameStyleGamer">
-                <div class="checkbox-wrapper">
-                  <input
-                    type="checkbox"
-                    class="promoted-input-checkbox"
-                    id="usernameStyleGamer"
-                    name="usernameStyle"
-                    value="gamer"
-                    data-username-style
-                  />
-                  <svg><use xlink:href="#checkmark-adv" /></svg>
-                  <span class="checkbox-label"> Gamer </span>
-                </div>
-              </label>
+          <!-- Panel 6: Password Auditor -->
+          <div id="panel-audit" role="tabpanel" aria-labelledby="tab-audit" class="controls-grid" hidden>
+            <div class="field-row">
+              <label class="field-label" for="auditInput">Analyze an existing password (100% offline by default)</label>
+              <div class="btn-group">
+                <button type="button" id="auditUseCurrentBtn" class="btn sm">Use Active Output</button>
+                <button type="button" id="auditRevealBtn" class="btn sm" aria-pressed="false">Show</button>
+              </div>
             </div>
 
-            <div class="generate-row username-actions">
+            <form id="auditForm" class="controls-grid">
+              <input id="auditFormUser" name="auditUsername" type="text" autocomplete="username" class="sr-only" tabindex="-1" aria-hidden="true" value="passg-audit" />
               <input
-                type="text"
-                id="usernameKeyword"
-                class="text-input"
-                placeholder="give keyword (optional)"
-                maxlength="20"
-                pattern="[a-zA-Z0-9]+"
-                title="Alphanumeric characters only"
-                aria-label="Keyword (Optional)"
+                type="password"
+                id="auditInput"
+                class="text-input mono"
+                autocomplete="current-password"
+                placeholder="Paste or type a password to audit locally..."
               />
-              <button
-                class="btn primary"
-                title="Generate (Alt+G)"
-                data-generate
-                type="button"
-              >
-                Generate
-              </button>
-            </div>
-          </div>
+            </form>
 
-          <div class="strength-container">
-            <div class="meter-row">
-              <div id="strengthMeter" class="meter" aria-hidden="true">
-                <div class="meter-fill"></div>
+            <div class="strength-box">
+              <div class="meter-row">
+                <div id="auditMeter" class="meter" aria-hidden="true">
+                  <div id="auditMeterFill" class="meter-fill"></div>
+                </div>
+                <div id="auditStrengthText" class="strength-text">Score: 0 / 100</div>
               </div>
-              <div id="strengthText" class="strength-text">Entropy: — bits</div>
+              <div class="crack-grid">
+                <div class="crack-cell">
+                  <span class="crack-label">Online Throttled (100/hr)</span>
+                  <span id="auditCrackOnline" class="crack-value">—</span>
+                </div>
+                <div class="crack-cell">
+                  <span class="crack-label">Offline Argon2/bcrypt (10⁴/s)</span>
+                  <span id="auditCrackSlow" class="crack-value">—</span>
+                </div>
+                <div class="crack-cell">
+                  <span class="crack-label">Multi-GPU Raw Hash (10¹¹/s)</span>
+                  <span id="auditCrackGpu" class="crack-value">—</span>
+                </div>
+              </div>
+            </div>
+
+            <ul id="auditFindings" class="audit-findings" aria-live="polite"></ul>
+
+            <div class="field-row">
+              <button type="button" id="auditHibpBtn" class="btn">
+                Check Breach (HIBP k-Anonymity)
+              </button>
+              <span id="hibpStatus" class="muted">
+                Opt-in live v3 query: sends solely the first 5 SHA-1 hex chars to api.pwnedpasswords.com.
+              </span>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section class="card history" aria-labelledby="history-title">
-        <div class="card-header">
-          <h2 id="history-title">History</h2>
-          <div class="actions">
-            <button id="clearHistoryBtn" class="btn">Clear History</button>
           </div>
-        </div>
-        <ul id="historyList" class="list"></ul>
-      </section>
+        </section>
 
-      <div class="tip-section">
-        <small
-          >Tip: Alt+G = generate | Alt+C = copy | Alt+X = clear history</small
-        >
-      </div>
+        <!-- History & AES-256-GCM Encrypted Vault -->
+        <section class="card" aria-labelledby="historyTitle">
+          <div class="card-header">
+            <div class="btn-group">
+              <h2 id="historyTitle">History</h2>
+              <span id="vaultStatusBadge" class="badge-type">Session Only</span>
+            </div>
+            <div class="btn-group">
+              <button type="button" id="vaultBtn" class="btn sm" aria-haspopup="dialog">
+                <svg class="icon" aria-hidden="true"><use href="#icon-lock" /></svg>
+                <span>Vault &amp; TTL</span>
+              </button>
+              <button type="button" id="clearHistoryBtn" class="btn sm">Clear</button>
+              <button type="button" id="panicWipeBtn" class="btn sm danger">Panic Wipe</button>
+            </div>
+          </div>
+          <ul id="historyList" class="history-list"></ul>
+        </section>
+      </main>
 
-      <footer class="footer">
+      <footer class="app-footer">
+        <p class="shortcut-tip">
+          Shortcuts: <kbd>Alt+G</kbd> Generate · <kbd>Alt+C</kbd> Copy · <kbd>Alt+X</kbd> Clear
+        </p>
         <p>
-          &copy; <span id="current-year"></span> — Designed by
-          <a
-            href="https://bit.ly/m/DataBasak"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Visit Tushar Basak's Portfolio"
-          >
-            <span>Tushar Basak</span>
-          </a>
+          &copy; 2025–<span id="current-year"></span> — Designed by
+          <a href="https://tusharbasak97.github.io/link-in-bio-website-dark/" target="_blank" rel="noopener noreferrer">Tushar Basak</a>
           (Cybersecurity Analyst)
         </p>
       </footer>
-    </main>
+    </div>
 
-    <div
-      id="liveStatus"
-      class="sr-only"
-      aria-live="polite"
-      aria-atomic="true"
-    ></div>
+    <!-- Mobile Sticky Bottom Bar -->
+    <div id="mobileStickyBar" class="mobile-sticky-bar">
+      <button type="button" id="mobileUndoBtn" class="btn" disabled aria-label="Undo">
+        <svg class="icon" aria-hidden="true"><use href="#icon-undo" /></svg>
+      </button>
+      <button type="button" id="mobileCopyBtn" class="btn">
+        <svg class="icon" aria-hidden="true"><use href="#icon-copy" /></svg>
+        <span>Copy</span>
+      </button>
+      <button type="button" id="mobileGenerateBtn" class="btn primary mobile-gen-btn">
+        Generate
+      </button>
+    </div>
 
-    <div
-      id="advancedOptionsOverlay"
-      class="overlay hidden"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="advancedOptionsTitle"
-      tabindex="-1"
-    >
-      <div class="overlay-panel" role="document">
-        <div class="overlay-header">
-          <h3 id="advancedOptionsTitle">Advanced password options</h3>
-          <button
-            type="button"
-            class="overlay-close"
-            id="advancedOptionsClose"
-            aria-label="Close advanced options"
-          >
-            ×
-          </button>
-        </div>
-        <p class="overlay-desc">
-          Pick which character sets to use when advanced mode is on. Disable any
-          sets that certain sites reject.
+    <!-- Single Centralized Screen Reader Live Region -->
+    <div id="liveStatus" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Native Modal 1: Advanced Password Character Sets -->
+    <dialog id="advancedOptionsDialog" closedby="any" aria-labelledby="advDialogTitle">
+      <div class="dialog-header">
+        <h1 id="advDialogTitle">Advanced character sets</h1>
+        <button type="button" id="advCloseBtn" class="btn sm" aria-label="Close character set options">×</button>
+      </div>
+      <div class="dialog-body">
+        <p class="muted">
+          Choose which character classes to include when Advanced Mode is active. Uses uniform CSPRNG sampling with replacement.
         </p>
-        <form id="advancedOptionsForm" class="advanced-options-grid">
-          <label class="adv-option">
+        <form id="advancedOptionsForm" class="option-grid">
+          <label class="check-card">
+            <input type="checkbox" data-adv-option="lowercase" checked />
+            <span class="check-meta"><span class="check-title">Lowercase</span><span class="check-hint">a–z</span></span>
+          </label>
+          <label class="check-card">
+            <input type="checkbox" data-adv-option="uppercase" checked />
+            <span class="check-meta"><span class="check-title">Uppercase</span><span class="check-hint">A–Z</span></span>
+          </label>
+          <label class="check-card">
+            <input type="checkbox" data-adv-option="numbers" checked />
+            <span class="check-meta"><span class="check-title">Digits</span><span class="check-hint">0–9</span></span>
+          </label>
+          <label class="check-card">
             <input type="checkbox" data-adv-option="symbols" checked />
-            <span class="option-title">Symbols (safe)</span>
-            <span class="option-hint">! @ # $ %</span>
+            <span class="check-meta"><span class="check-title">Safe Symbols</span><span class="check-hint">! @ # $ % ^ &amp; *</span></span>
           </label>
-          <label class="adv-option">
+          <label class="check-card">
             <input type="checkbox" data-adv-option="extendedSymbols" checked />
-            <span class="option-title">Extended symbols</span>
-            <span class="option-hint"
-              >~ ` ^ [ ] { } ( ) &lt; &gt; / \ ; . , ' "</span
-            >
+            <span class="check-meta"><span class="check-title">Extended Symbols</span><span class="check-hint">~ ` [ ] { } ( ) &lt; &gt; / \</span></span>
           </label>
-          <label class="adv-option">
-            <input type="checkbox" data-adv-option="nonLatin" checked />
-            <span class="option-title">Unstypable & Scripts</span>
-            <span class="option-hint">Math, Small Caps, Greek, etc.</span>
+          <label class="check-card">
+            <input type="checkbox" data-adv-option="nonLatin" />
+            <span class="check-meta"><span class="check-title">Curated Scripts</span><span class="check-hint">Greek, Cyrillic, Math, Kana</span></span>
           </label>
-          <label class="adv-option">
-            <input type="checkbox" data-adv-option="emoji" checked />
-            <span class="option-title">Emoji</span>
-            <span class="option-hint">🙂 🔒 ✨</span>
+          <label class="check-card">
+            <input type="checkbox" data-adv-option="emoji" />
+            <span class="check-meta"><span class="check-title">Sanitized Emoji</span><span class="check-hint">🔒 ✨ ⚡ ⭐</span></span>
           </label>
         </form>
-        <div class="control-group">
-          <label class="control-label" for="advancedExcludeSymbols"
-            >Exclude these symbols (optional)</label
-          >
+        <label class="controls-grid" for="advancedExcludeSymbols">
+          <span class="field-label">Exclude specific symbols (optional)</span>
           <input
             id="advancedExcludeSymbols"
             type="text"
-            class="text-input"
-            inputmode="text"
-            aria-label="Exclude symbols"
-            placeholder="e.g. @#$%|~"
+            class="text-input mono"
             maxlength="64"
-            pattern="[^a-zA-Z0-9]*"
-            title="Only symbols are allowed"
+            placeholder="e.g. @#$%|~"
           />
-          <small class="option-hint">
-            These characters will be removed from the symbol pools when
-            generating advanced passwords.
-          </small>
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="advCancelBtn" class="btn">Cancel</button>
+        <button type="button" id="advApplyBtn" class="btn primary">Apply</button>
+      </div>
+    </dialog>
+
+    <!-- Native Modal 2: Reusable Confirmation Dialog -->
+    <dialog id="confirmDialog" closedby="any" aria-labelledby="confirmDialogTitle">
+      <div class="dialog-header">
+        <h1 id="confirmDialogTitle">Confirm Action</h1>
+      </div>
+      <p id="confirmDialogMessage"></p>
+      <form method="dialog" class="dialog-actions">
+        <button value="cancel" class="btn" autofocus>Cancel</button>
+        <button value="confirm" class="btn primary">Confirm</button>
+      </form>
+    </dialog>
+
+    <!-- Native Modal 3: Offline QR Code Handoff -->
+    <dialog id="qrDialog" closedby="any" aria-labelledby="qrDialogTitle">
+      <div class="dialog-header">
+        <h1 id="qrDialogTitle">Offline SVG QR Handoff</h1>
+        <button type="button" id="qrCloseBtn" class="btn sm" aria-label="Close QR dialog">×</button>
+      </div>
+      <div class="dialog-body">
+        <div class="btn-group">
+          <button type="button" id="qrModeSecretBtn" class="chip-btn" aria-pressed="true">Active Output</button>
+          <button type="button" id="qrModeWifiBtn" class="chip-btn" aria-pressed="false">Wi-Fi QR (WIFI:)</button>
         </div>
-        <div class="overlay-actions">
-          <button type="button" class="btn" id="advancedOptionsCancel">
-            Cancel
-          </button>
-          <button type="button" class="btn primary" id="advancedOptionsApply">
-            Apply
-          </button>
+
+        <div id="qrWifiFields" class="two-col-grid hidden">
+          <label class="controls-grid" for="qrWifiSsid">
+            <span class="field-label">Network SSID</span>
+            <input type="text" id="qrWifiSsid" class="text-input" placeholder="e.g. HomeMesh-5G" maxlength="64" />
+          </label>
+          <label class="controls-grid" for="qrWifiSec">
+            <span class="field-label">Security</span>
+            <select id="qrWifiSec" class="select-input">
+              <option value="WPA">WPA / WPA2 / WPA3</option>
+              <option value="WEP">WEP</option>
+              <option value="nopass">Open (No Password)</option>
+            </select>
+          </label>
+          <label class="check-card" for="qrWifiHidden">
+            <input type="checkbox" id="qrWifiHidden" />
+            <span class="check-meta"><span class="check-title">Hidden SSID</span></span>
+          </label>
+        </div>
+
+        <div class="qr-frame">
+          <div id="qrMount"></div>
+          <p id="qrPayloadPreview" class="muted mono"></p>
         </div>
       </div>
-    </div>
+      <div class="dialog-actions">
+        <button type="button" id="qrDownloadBtn" class="btn">Download SVG</button>
+        <button type="button" id="qrDoneBtn" class="btn primary">Done</button>
+      </div>
+    </dialog>
 
-    <script type="module" src="js/main.js"></script>
+    <!-- Native Modal 4: Encrypted History Vault & TTL -->
+    <dialog id="vaultDialog" closedby="any" aria-labelledby="vaultDialogTitle">
+      <div class="dialog-header">
+        <h1 id="vaultDialogTitle">Encrypted History Vault (AES-256-GCM)</h1>
+        <button type="button" id="vaultCloseBtn" class="btn sm" aria-label="Close vault dialog">×</button>
+      </div>
+      <div class="dialog-body">
+        <p class="muted">
+          Without a PIN, history stays ephemeral in RAM only. Setting a PIN encrypts history in localStorage using PBKDF2-SHA256 (310,000 iterations) + AES-256-GCM.
+        </p>
+        <label class="controls-grid" for="vaultTtlSelect">
+          <span class="field-label">Auto-Burn TTL</span>
+          <select id="vaultTtlSelect" class="select-input">
+            <option value="session">Session only (ephemeral RAM)</option>
+            <option value="15m">15 minutes</option>
+            <option value="24h">24 hours</option>
+            <option value="7d">7 days</option>
+          </select>
+        </label>
+        <form id="vaultPinForm" class="controls-grid">
+          <input id="vaultFormUser" name="vaultUsername" type="text" autocomplete="username" class="sr-only" tabindex="-1" aria-hidden="true" value="passg-vault" />
+          <label class="controls-grid" for="vaultPinInput">
+            <span class="field-label">Vault PIN / Passphrase (min 4 chars)</span>
+            <input type="password" id="vaultPinInput" class="text-input" minlength="4" placeholder="Enter Vault PIN to unlock or create" autocomplete="new-password" />
+          </label>
+        </form>
+        <p id="vaultDialogError" class="muted hidden"></p>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="vaultLockBtn" class="btn hidden">Lock Vault</button>
+        <button type="button" id="vaultSaveBtn" class="btn primary">Unlock / Save PIN</button>
+      </div>
+    </dialog>
+
+    <!-- Native Modal 5: Batch Generation & Export -->
+    <dialog id="batchDialog" closedby="any" aria-labelledby="batchDialogTitle">
+      <div class="dialog-header">
+        <h1 id="batchDialogTitle">Batch Generator &amp; Safe Export</h1>
+        <button type="button" id="batchCloseBtn" class="btn sm" aria-label="Close batch dialog">×</button>
+      </div>
+      <div class="dialog-body">
+        <div class="field-row">
+          <div class="btn-group">
+            <button type="button" class="chip-btn" data-batch-count="5" aria-pressed="true">5 items</button>
+            <button type="button" class="chip-btn" data-batch-count="10" aria-pressed="false">10 items</button>
+            <button type="button" class="chip-btn" data-batch-count="25" aria-pressed="false">25 items</button>
+          </div>
+          <button type="button" id="batchRegenBtn" class="btn sm primary">Regenerate Batch</button>
+        </div>
+
+        <ul id="batchList" class="history-list"></ul>
+
+        <form id="batchEncForm" class="controls-grid">
+          <input id="batchFormUser" name="batchUsername" type="text" autocomplete="username" class="sr-only" tabindex="-1" aria-hidden="true" value="passg-batch" />
+          <label class="controls-grid" for="batchExportPassphrase">
+            <span class="field-label">Encryption Passphrase (only needed for Encrypted JSON export)</span>
+            <input type="password" id="batchExportPassphrase" class="text-input" placeholder="Min 4 chars for AES-256-GCM JSON export" autocomplete="new-password" />
+          </label>
+        </form>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="batchCopyAllBtn" class="btn">Copy All</button>
+        <button type="button" id="batchExportTxtBtn" class="btn">.txt</button>
+        <button type="button" id="batchExportCsvBtn" class="btn">.csv</button>
+        <button type="button" id="batchExportEnvBtn" class="btn">.env</button>
+        <button type="button" id="batchExportEncBtn" class="btn primary">Encrypted .json</button>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

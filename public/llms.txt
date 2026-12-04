@@ -1,0 +1,21 @@
+# PassG
+
+> Zero-knowledge, 100% client-side cryptographic generator and password auditor built by Cybersecurity Analyst Tushar Basak. Generates passwords, Diceware/BIP-39 passphrases, pronounceable credentials, developer/crypto secrets, and sanitized usernames offline with Web Crypto AES-256-GCM encrypted history and SVG QR handoff.
+
+PassG runs entirely inside the user's browser using `crypto.getRandomValues()` with zero server calls, zero analytics, zero third-party CDNs, and a strict Content Security Policy. The optional Have I Been Pwned k-Anonymity check only executes on explicit user click and transmits solely the first 5 characters of a local SHA-1 hash.
+
+## Core Tools
+
+- [Password & Passphrase Generator](https://pass-g-kohl.vercel.app/?type=password): Uniform CSPRNG password engine (10–20 Normal default 12; 8–18 Advanced default 10; lookalike filtering, curated scripts, sanitized emojis) and EFF/BIP-39 passphrases.
+- [Passphrase Mode](https://pass-g-kohl.vercel.app/?type=passphrase): Direct Diceware sampling across EFF Large (7,776 words), EFF Short (1,296 words), and BIP-39 (2,048 words) with custom separators and casing.
+- [Pronounceable Mode](https://pass-g-kohl.vercel.app/?type=pronounceable): High-entropy alternating consonant-vowel syllable passwords with exact combinatorial entropy reporting.
+- [Developer & Crypto Secrets](https://pass-g-kohl.vercel.app/?type=secrets): Prefixed API keys, Hex (128/256/512-bit), Base64URL, RFC 9562 UUID v4/v7, 63-char WPA3 Wi-Fi keys, smart PINs, and recovery grids.
+- [Username Studio](https://pass-g-kohl.vercel.app/?type=username): OWASP-sanitized handles with Random, Professional, Gamer, Custom Pattern, and platform rules for GitHub, Discord, X, and Reddit.
+- [Offline Password Auditor](https://pass-g-kohl.vercel.app/?type=audit): Local pattern weakness detector (keyboard walks, leetspeak, dates, repetitions) with opt-in HIBP k-Anonymity checking.
+
+## Optional
+
+- [Full Technical Reference](https://pass-g-kohl.vercel.app/llms-full.txt): Complete specification of PassG cryptographic primitives, UI shortcuts, themes, PWA manifest, and security headers.
+- [Humans Attribution](https://pass-g-kohl.vercel.app/humans.txt): Author credits and platform standards.
+- [Security Policy](https://pass-g-kohl.vercel.app/.well-known/security.txt): RFC 9116 vulnerability disclosure details.
+- [Source Repository](https://github.com/tusharbasak97/passG): MIT-licensed TypeScript source code and Vitest verification suite.
