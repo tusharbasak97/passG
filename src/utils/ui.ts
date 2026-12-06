@@ -179,7 +179,9 @@ export async function copyToClipboard(
           flashToast("Clipboard cleared automatically", "info");
           announce("Clipboard cleared automatically");
         } catch {
-          // Clipboard write without active focus may be blocked by some browsers
+          // Browsers may block clipboard writes without a user gesture or focus.
+          flashToast("Couldn't clear clipboard automatically — clear it manually", "warning", 6000);
+          announce("Clipboard was not cleared automatically. Clear it manually.");
         }
       }, autoClearSeconds * 1000);
     }
