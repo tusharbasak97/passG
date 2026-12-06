@@ -58,6 +58,7 @@ describe("Entropy, Crack Times, Auditor, QR & Phonetic", () => {
   });
 
   it("renders valid QR matrices and Wi-Fi payloads", () => {
+    expect(formatWifiQrPayload(" Guest ", "pw", "WPA", false)).toContain("S: Guest ;");
     const wifi = formatWifiQrPayload('Home;Net"5G', "P@ss\\word:1", "WPA", true);
     expect(wifi).toBe('WIFI:T:WPA;S:Home\\;Net\\"5G;P:P@ss\\\\word\\:1;H:true;;');
 

@@ -2,7 +2,7 @@ import "./styles/index.css";
 
 import { randInt } from "./crypto/random";
 import { type EntropyReport } from "./crypto/entropy";
-import { HistoryVault, type CredentialType, type VaultTTL } from "./crypto/vault";
+import { HistoryVault, VAULT_STORAGE_KEY, type CredentialType, type VaultTTL } from "./crypto/vault";
 import {
   DEFAULT_PASSWORD_OPTIONS,
   PASSWORD_LENGTH_SETTINGS,
@@ -90,6 +90,9 @@ let currentOutput = "";
 let currentReport: EntropyReport | null = null;
 const undoStack: HistorySnapshot[] = [];
 const MAX_UNDO = 30;
+let currentOutputCommitted = false;
+let currentOutputMode: CredentialType | null = null;
+let generationSeq = 0;
 
 let pwdOptions: PasswordOptions = getJSONObject(STORAGE_KEYS.passwordOpts, DEFAULT_PASSWORD_OPTIONS);
 pwdOptions.length = loadPasswordLengthForMode(pwdOptions.mode);
@@ -182,15 +185,15 @@ function renderPhoneticDrawer(): void {
 }
 
 function updateUndoButtons(): void {
-  const disabled = undoStack.length === 0;
+  const disabled = !undoStack.some((snap) => snap.mode === activeMode);
   byId<HTMLButtonElement>("undoBtn").disabled = disabled;
   byId<HTMLButtonElement>("mobileUndoBtn").disabled = disabled;
 }
 
 function pushUndoSnapshot(): void {
-  if (!currentOutput || activeMode === "audit") return;
+  if (!currentOutput || !currentOutputCommitted || !currentOutputMode) return;
   undoStack.unshift({
-    mode: activeMode as CredentialType,
+    mode: currentOutputMode,
     value: currentOutput,
     report: currentReport,
   });
@@ -198,8 +201,13 @@ function pushUndoSnapshot(): void {
   updateUndoButtons();
 }
 
-function applyOutputDisplay(value: string, report: EntropyReport | null): void {
+function applyOutputDisplay(
+  value: string,
+  report: EntropyReport | null,
+  mode: CredentialType | null
+): void {
   currentOutput = value;
+  currentOutputMode = mode;
   currentReport = report;
   renderSyntaxOutput(value);
   renderStrengthReport(report);
@@ -312,7 +320,7 @@ function renderHistory(): void {
   if (isPrivateMode) {
     const li = document.createElement("li");
     li.className = "history-empty";
-    li.textContent = "Private session enabled — zero history stored in memory or disk.";
+    li.textContent = "Private session enabled — new items are not added to history.";
     list.replaceChildren(li);
     return;
   }
@@ -429,10 +437,14 @@ async function generateOneForMode(mode: CredentialType): Promise<{
 async function doGenerate(recordHistory = true): Promise<void> {
   if (activeMode === "audit") return;
 
-  pushUndoSnapshot();
   const mode = activeMode as CredentialType;
+  const seq = ++generationSeq;
   const { value, report } = await generateOneForMode(mode);
-  applyOutputDisplay(value, report);
+  // Drop results superseded by a newer request or a tab switch (async passphrase loads).
+  if (seq !== generationSeq || activeMode !== mode) return;
+  pushUndoSnapshot();
+  applyOutputDisplay(value, report, mode);
+  currentOutputCommitted = recordHistory;
 
   if (recordHistory && !isPrivateMode) {
     await vault.addEntry(mode, value, report?.entropy);
@@ -441,10 +453,13 @@ async function doGenerate(recordHistory = true): Promise<void> {
 }
 
 function handleUndo(): void {
-  const prev = undoStack.shift();
-  if (!prev) return;
+  const idx = undoStack.findIndex((snap) => snap.mode === activeMode);
+  if (idx === -1) return;
+  const [prev] = undoStack.splice(idx, 1);
+  generationSeq++;
   updateUndoButtons();
-  applyOutputDisplay(prev.value, prev.report);
+  applyOutputDisplay(prev.value, prev.report, prev.mode);
+  currentOutputCommitted = true;
   flashToast("Restored previous output", "info");
   announce("Restored previous output");
 }
@@ -543,7 +558,10 @@ async function renderBatchDialog(): Promise<void> {
     cp.className = "btn sm";
     cp.textContent = "Copy";
     cp.addEventListener("click", () => {
-      void copyToClipboard(item.value);
+      void copyToClipboard(item.value, {
+        autoClearSeconds: getAutoClearSeconds(),
+        onTick: updateClipboardCountdown,
+      });
     });
     li.append(left, cp);
     return li;
@@ -559,30 +577,49 @@ function updateBatchCountPressed(): void {
 
 async function triggerPanicWipe(): Promise<void> {
   const confirmed = await showConfirmDialog(
-    "Panic Wipe clears the encrypted vault, in-memory history, active display, undo buffer, and attempts to clear your clipboard. Continue?"
+    "Panic Wipe clears the encrypted vault, in-memory history, active display, undo buffer, and attempts to clear your clipboard, in every open PassG tab. Continue?"
   );
   if (!confirmed) return;
 
-  vault.panicWipe();
-  undoStack.length = 0;
-  updateUndoButtons();
-  currentOutput = "";
-  currentReport = null;
-  byId("passwordOutput").replaceChildren();
-  byId("phoneticDrawer").classList.add("hidden");
-  byId("phoneticBtn").setAttribute("aria-expanded", "false");
-  byId<HTMLInputElement>("auditInput").value = "";
-  renderAuditView();
+  panicChannel?.postMessage("panic-wipe");
+  wipeSessionState();
   cancelClipboardAutoClear(updateClipboardCountdown);
   try {
     await navigator.clipboard.writeText("");
   } catch {
     // Ignore clipboard failure if permission absent
   }
-  renderStrengthReport(null);
-  renderHistory();
   flashToast("Panic wipe complete", "warning");
   announce("Panic wipe complete");
+}
+
+/** Other open PassG tabs wipe their in-memory state when any tab runs Panic Wipe. */
+const panicChannel = typeof BroadcastChannel === "function" ? new BroadcastChannel("passg-panic") : null;
+
+/** `remote`: another tab already removed storage; only forget this tab's copy so a newer vault survives. */
+function wipeSessionState(remote = false): void {
+  if (remote) vault.forgetInMemory();
+  else vault.panicWipe();
+  undoStack.length = 0;
+  updateUndoButtons();
+  currentOutput = "";
+  currentOutputMode = null;
+  currentReport = null;
+  byId("passwordOutput").replaceChildren();
+  byId("phoneticDrawer").classList.add("hidden");
+  byId("phoneticBtn").setAttribute("aria-expanded", "false");
+  currentOutputCommitted = false;
+  generationSeq++;
+  currentBatchItems = [];
+  byId("batchList").replaceChildren();
+  byId("qrMount").replaceChildren();
+  byId("qrPayloadPreview").textContent = "";
+  for (const id of ["auditInput", "batchExportPassphrase", "vaultPinInput", "qrWifiSsid"]) {
+    byId<HTMLInputElement>(id).value = "";
+  }
+  renderAuditView();
+  renderStrengthReport(null);
+  renderHistory();
 }
 
 function setPrivateMode(next: boolean, notify = true): void {
@@ -666,7 +703,6 @@ async function init(): Promise<void> {
   byId<HTMLSelectElement>("wordlistSelect").value = phraseOptions.wordlist;
   byId<HTMLSelectElement>("separatorSelect").value = phraseOptions.separator;
   byId<HTMLSelectElement>("casingSelect").value = phraseOptions.casing;
-  byId<HTMLInputElement>("entropicShuffleCheck").checked = phraseOptions.entropicShuffle;
 
   byId<HTMLInputElement>("syllableCount").value = String(pronOptions.syllableCount);
   byId("syllableCountVal").textContent = String(pronOptions.syllableCount);
@@ -685,6 +721,7 @@ async function init(): Promise<void> {
   initModeTabs(byId("modeTablist"), activeMode, (mode) => {
     activeMode = mode;
     setString(STORAGE_KEYS.activeMode, mode);
+    updateUndoButtons();
     const isAudit = mode === "audit";
     byId("sharedOutputArea").classList.toggle("hidden", isAudit);
     byId("mobileStickyBar").classList.toggle("hidden", isAudit);
@@ -699,6 +736,23 @@ async function init(): Promise<void> {
   byId("mobileStickyBar").classList.toggle("hidden", activeMode === "audit");
 
   // 6. Event listeners
+  panicChannel?.addEventListener("message", (e) => {
+    if (e.data !== "panic-wipe") return;
+    cancelClipboardAutoClear(updateClipboardCountdown);
+    wipeSessionState(true);
+    flashToast("Panic wipe ran in another tab", "warning");
+    announce("Panic wipe ran in another tab");
+  });
+
+  window.addEventListener("storage", (e) => {
+    if (e.key !== null && e.key !== VAULT_STORAGE_KEY) return;
+    void vault.syncFromStorage().then((result) => {
+      if (result === "wiped") flashToast("Vault was wiped in another tab", "warning");
+      if (result === "locked") flashToast("Vault changed in another tab — unlock again", "warning");
+      renderHistory();
+    });
+  });
+
   byId("privateSwitch").addEventListener("click", () => {
     setPrivateMode(!isPrivateMode, true);
   });
@@ -838,11 +892,6 @@ async function init(): Promise<void> {
     setJSON(STORAGE_KEYS.passphraseOpts, phraseOptions);
     void doGenerate(true);
   });
-  byId<HTMLInputElement>("entropicShuffleCheck").addEventListener("change", (e) => {
-    phraseOptions = { ...phraseOptions, entropicShuffle: (e.target as HTMLInputElement).checked };
-    setJSON(STORAGE_KEYS.passphraseOpts, phraseOptions);
-    void doGenerate(true);
-  });
 
   // Pronounceable controls
   byId<HTMLInputElement>("syllableCount").addEventListener("input", (e) => {
@@ -946,6 +995,8 @@ async function init(): Promise<void> {
     userOptions = { ...userOptions, pattern: (e.target as HTMLInputElement).value };
     setJSON(STORAGE_KEYS.usernameOpts, userOptions);
   });
+  byId("usernameKeyword").addEventListener("change", () => void doGenerate(true));
+  byId("usernamePatternInput").addEventListener("change", () => void doGenerate(true));
 
   // Shared Action Buttons & Mobile Sticky Bar
   byId("generateBtn").addEventListener("click", () => void doGenerate(true));
@@ -1006,7 +1057,7 @@ async function init(): Promise<void> {
     a.href = url;
     a.download = qrMode === "wifi" ? "passg-wifi-qr.svg" : "passg-secret-qr.svg";
     a.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
   byId("qrCloseBtn").addEventListener("click", () => void closeModalDialog(qrDialog));
   byId("qrDoneBtn").addEventListener("click", () => void closeModalDialog(qrDialog));
@@ -1030,6 +1081,8 @@ async function init(): Promise<void> {
   byId("batchCopyAllBtn").addEventListener("click", () => {
     void copyToClipboard(currentBatchItems.map((i) => i.value).join("\n"), {
       label: "Copied batch to clipboard",
+      autoClearSeconds: getAutoClearSeconds(),
+      onTick: updateClipboardCountdown,
     });
   });
 
@@ -1045,7 +1098,7 @@ async function init(): Promise<void> {
       a.href = url;
       a.download = file.filename;
       a.click();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       flashToast(`Exported ${file.filename}`, "success");
     } catch (err) {
       flashToast(err instanceof Error ? err.message : "Export failed", "error");
@@ -1091,6 +1144,7 @@ async function init(): Promise<void> {
     status.textContent = "Checking HIBP live v3 range (5-char SHA-1 prefix)...";
     try {
       const { pwnedCount, prefix } = await checkHibpPwned(pwd);
+      if (byId<HTMLInputElement>("auditInput").value !== pwd) return;
       if (pwnedCount > 0) {
         status.className = "finding-item finding-critical";
         status.textContent = `Breached! Found in ${pwnedCount.toLocaleString()} breach records (prefix ${prefix}). Do not reuse this password.`;
@@ -1128,6 +1182,14 @@ async function init(): Promise<void> {
 
     try {
       if (ttl === "session") {
+        if (
+          vault.hasPersistedVault() &&
+          !(await showConfirmDialog(
+            "Switching to Session only deletes the encrypted history saved on this device. Continue?"
+          ))
+        ) {
+          return;
+        }
         await vault.setTTL("session");
         renderHistory();
         void closeModalDialog(vaultDialog);

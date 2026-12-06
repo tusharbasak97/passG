@@ -93,6 +93,62 @@ describe("Encrypted History Vault (Web Crypto AES-256-GCM + PBKDF2)", () => {
     expect(vault.getEntries()).toHaveLength(0);
   });
 
+  it("syncs with another tab: reloads its entries and cannot resurrect a wiped vault", async () => {
+    const a = new HistoryVault();
+    await a.setupPin("tabs-1234", "24h");
+    const b = new HistoryVault();
+    await b.unlock("tabs-1234");
+
+    await a.addEntry("password", "FromTabA", 80);
+    expect(await b.syncFromStorage()).toBe("reloaded");
+    await b.addEntry("password", "FromTabB", 80);
+    const fresh = new HistoryVault();
+    expect((await fresh.unlock("tabs-1234")).map((e) => e.value)).toEqual(["FromTabB", "FromTabA"]);
+
+    a.panicWipe();
+    expect(await b.syncFromStorage()).toBe("wiped");
+    await b.addEntry("password", "AfterWipe", 80);
+    expect(b.hasPersistedVault()).toBe(false);
+  });
+
+  it("a remote panic wipe only forgets memory and keeps a newer vault", async () => {
+    const a = new HistoryVault();
+    await a.setupPin("tabs-1234", "24h");
+    await a.addEntry("password", "Newer", 80);
+    const b = new HistoryVault();
+    await b.unlock("tabs-1234");
+    b.forgetInMemory();
+    expect(b.isUnlocked()).toBe(false);
+    expect(a.hasPersistedVault()).toBe(true);
+  });
+
+  it("discards a reload that finishes after the tab was wiped", async () => {
+    const a = new HistoryVault();
+    await a.setupPin("tabs-1234", "24h");
+    await a.addEntry("password", "Secret", 80);
+    const b = new HistoryVault();
+    await b.unlock("tabs-1234");
+    const pending = b.syncFromStorage();
+    b.panicWipe();
+    expect(await pending).toBe("unchanged");
+    expect(b.getEntries()).toEqual([]);
+  });
+
+  it("keeps entries generated while locked when the vault is unlocked", async () => {
+    const vault = new HistoryVault();
+    await vault.setupPin("vault-5678", "24h");
+    await vault.addEntry("password", "SavedBeforeLock", 80);
+    vault.lock();
+    await vault.addEntry("passphrase", "Made-While-Locked", 70);
+
+    const unlocked = await vault.unlock("vault-5678");
+    expect(unlocked.map((e) => e.value)).toEqual(["Made-While-Locked", "SavedBeforeLock"]);
+
+    vault.lock();
+    expect((await vault.unlock("vault-5678")).map((e) => e.value)).toContain("Made-While-Locked");
+    vault.panicWipe();
+  });
+
   it("prunes expired entries based on TTL", () => {
     const now = Date.now();
     const list = [

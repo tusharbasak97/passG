@@ -3,7 +3,7 @@ import { buildReport, calculateUniformEntropy, type EntropyReport } from "../cry
 
 /**
  * Developer & Cryptographic Secrets Generator:
- * - Prefixed API Keys (`sk_live_...`)
+ * - Prefixed API Keys (`sk_live_...`, Base62 sized to meet 128, 256, 512-bit)
  * - Hexadecimal keys (128, 256, 512-bit)
  * - Base64URL tokens (128, 256, 512-bit)
  * - UUID v4 (random) & UUID v7 (RFC 9562 time-ordered)
@@ -39,6 +39,11 @@ export const DEFAULT_SECRET_OPTIONS: SecretOptions = {
 };
 
 const BASE62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+
+/** Minimum Base62 length whose entropy meets `bits` (128 → 22, 256 → 43, 512 → 86). */
+export function apiKeyTokenLength(bits: number): number {
+  return Math.ceil(bits / Math.log2(BASE62.length));
+}
 const WPA_ASCII =
   "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*-_=+?";
 const RECOVERY_ALPHA = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"; // Unambiguous 32-char alphabet
@@ -107,6 +112,35 @@ export function isWeakPin(pin: string): boolean {
   return false;
 }
 
+/**
+ * Exact count of PINs of `length` accepted by `isWeakPin`: DP over strings with no
+ * ascending/descending run of 4, minus all-same (and, for even lengths, period-2) PINs,
+ * none of which contain such a run.
+ */
+export function smartPinSpaceSize(length: number): number {
+  const len = Math.min(Math.max(Math.round(length), 4), 12);
+  // state[digit][asc][desc]: count of prefixes ending in digit with current run lengths (1..3)
+  let state = new Map<string, number>();
+  for (let d = 0; d < 10; d++) state.set(`${d},1,1`, 1);
+  for (let i = 1; i < len; i++) {
+    const next = new Map<string, number>();
+    for (const [key, count] of state) {
+      const [d, asc, desc] = key.split(",").map(Number);
+      for (let e = 0; e < 10; e++) {
+        const a = e === d + 1 ? asc + 1 : 1;
+        const b = e === d - 1 ? desc + 1 : 1;
+        if (a >= 4 || b >= 4) continue;
+        const k = `${e},${a},${b}`;
+        next.set(k, (next.get(k) ?? 0) + count);
+      }
+    }
+    state = next;
+  }
+  let noRuns = 0;
+  for (const count of state.values()) noRuns += count;
+  return noRuns - (len % 2 === 0 ? 100 : 10);
+}
+
 /** Generate a Smart PIN rejecting sequential runs and repeated patterns. */
 export function generateSmartPin(length = 6): string {
   const len = Math.min(Math.max(Math.round(length), 4), 12);
@@ -165,7 +199,7 @@ export function generateSecret(partialOptions: Partial<SecretOptions> = {}): Sec
     case "pin": {
       const len = Math.min(Math.max(Math.round(opts.pinLength), 4), 12);
       const value = generateSmartPin(len);
-      return { value, report: calculateUniformEntropy(10, len) };
+      return { value, report: buildReport(Math.log2(smartPinSpaceSize(len)), 10) };
     }
 
     case "recovery-grid": {
@@ -191,7 +225,7 @@ export function generateSecret(partialOptions: Partial<SecretOptions> = {}): Sec
     case "api-key":
     default: {
       const safePrefix = (opts.apiPrefix || "sk_live_").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 20);
-      const tokenLen = opts.bitStrength === 512 ? 64 : opts.bitStrength === 128 ? 24 : 40;
+      const tokenLen = apiKeyTokenLength(opts.bitStrength);
       let token = "";
       for (let i = 0; i < tokenLen; i++) {
         token += BASE62[randInt(BASE62.length)];
