@@ -577,10 +577,26 @@ function updateBatchCountPressed(): void {
 
 async function triggerPanicWipe(): Promise<void> {
   const confirmed = await showConfirmDialog(
-    "Panic Wipe clears the encrypted vault, in-memory history, active display, undo buffer, and attempts to clear your clipboard. Continue?"
+    "Panic Wipe clears the encrypted vault, in-memory history, active display, undo buffer, and attempts to clear your clipboard, in every open PassG tab. Continue?"
   );
   if (!confirmed) return;
 
+  panicChannel?.postMessage("panic-wipe");
+  wipeSessionState();
+  cancelClipboardAutoClear(updateClipboardCountdown);
+  try {
+    await navigator.clipboard.writeText("");
+  } catch {
+    // Ignore clipboard failure if permission absent
+  }
+  flashToast("Panic wipe complete", "warning");
+  announce("Panic wipe complete");
+}
+
+/** Other open PassG tabs wipe their in-memory state when any tab runs Panic Wipe. */
+const panicChannel = typeof BroadcastChannel === "function" ? new BroadcastChannel("passg-panic") : null;
+
+function wipeSessionState(): void {
   vault.panicWipe();
   undoStack.length = 0;
   updateUndoButtons();
@@ -600,16 +616,8 @@ async function triggerPanicWipe(): Promise<void> {
     byId<HTMLInputElement>(id).value = "";
   }
   renderAuditView();
-  cancelClipboardAutoClear(updateClipboardCountdown);
-  try {
-    await navigator.clipboard.writeText("");
-  } catch {
-    // Ignore clipboard failure if permission absent
-  }
   renderStrengthReport(null);
   renderHistory();
-  flashToast("Panic wipe complete", "warning");
-  announce("Panic wipe complete");
 }
 
 function setPrivateMode(next: boolean, notify = true): void {
@@ -726,6 +734,14 @@ async function init(): Promise<void> {
   byId("mobileStickyBar").classList.toggle("hidden", activeMode === "audit");
 
   // 6. Event listeners
+  panicChannel?.addEventListener("message", (e) => {
+    if (e.data !== "panic-wipe") return;
+    cancelClipboardAutoClear(updateClipboardCountdown);
+    wipeSessionState();
+    flashToast("Panic wipe ran in another tab", "warning");
+    announce("Panic wipe ran in another tab");
+  });
+
   window.addEventListener("storage", (e) => {
     if (e.key !== null && e.key !== VAULT_STORAGE_KEY) return;
     void vault.syncFromStorage().then((result) => {
