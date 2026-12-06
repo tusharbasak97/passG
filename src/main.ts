@@ -596,8 +596,10 @@ async function triggerPanicWipe(): Promise<void> {
 /** Other open PassG tabs wipe their in-memory state when any tab runs Panic Wipe. */
 const panicChannel = typeof BroadcastChannel === "function" ? new BroadcastChannel("passg-panic") : null;
 
-function wipeSessionState(): void {
-  vault.panicWipe();
+/** `remote`: another tab already removed storage; only forget this tab's copy so a newer vault survives. */
+function wipeSessionState(remote = false): void {
+  if (remote) vault.forgetInMemory();
+  else vault.panicWipe();
   undoStack.length = 0;
   updateUndoButtons();
   currentOutput = "";
@@ -737,7 +739,7 @@ async function init(): Promise<void> {
   panicChannel?.addEventListener("message", (e) => {
     if (e.data !== "panic-wipe") return;
     cancelClipboardAutoClear(updateClipboardCountdown);
-    wipeSessionState();
+    wipeSessionState(true);
     flashToast("Panic wipe ran in another tab", "warning");
     announce("Panic wipe ran in another tab");
   });
