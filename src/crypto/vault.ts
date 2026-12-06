@@ -266,8 +266,10 @@ export class HistoryVault {
     if (!pin || pin.length < 4) {
       throw new Error("Vault PIN must be at least 4 characters.");
     }
-    this.activeSalt = randBytes(16);
-    this.activeKey = await deriveVaultKey(pin, this.activeSalt);
+    const salt = randBytes(16);
+    const key = await deriveVaultKey(pin, salt);
+    this.activeSalt = salt;
+    this.activeKey = key;
     this.ttl = ttl === "session" ? "24h" : ttl;
     setString(VAULT_TTL_KEY, this.ttl);
     await this.persist();
