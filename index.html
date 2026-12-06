@@ -309,7 +309,7 @@
             <details class="how-it-works">
               <summary>How it works</summary>
               <ul>
-                <li>Each character is drawn with <code>crypto.getRandomValues()</code> using rejection sampling, so every pool character is equally likely (no modulo bias).</li>
+                <li>Randomness comes from <code>crypto.getRandomValues()</code> with rejection sampling, so random numbers carry no modulo bias.</li>
                 <li>Each character is drawn with weights from exact counts of the valid completions left, so every valid password (at least one character from every enabled class) is equally likely.</li>
                 <li>Entropy = log<sub>2</sub>(number of valid passwords), counted exactly by inclusion–exclusion (just under length × log<sub>2</sub>(pool)).</li>
               </ul>
