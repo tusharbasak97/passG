@@ -17,7 +17,7 @@ export function formatWifiQrPayload(
   security: WifiSecurityType = "WPA",
   hidden = false
 ): string {
-  const safeSsid = escapeWifiField(ssid.trim());
+  const safeSsid = escapeWifiField(ssid);
   const safePass = escapeWifiField(password);
   const parts = [`WIFI:T:${security};`, `S:${safeSsid};`];
   if (security !== "nopass") {
