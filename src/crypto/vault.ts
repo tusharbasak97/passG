@@ -320,14 +320,18 @@ export class HistoryVault {
       this.ttl = savedTtl in TTL_MS ? savedTtl : this.ttl;
       return "unchanged";
     }
+    const key = this.activeKey;
     try {
       const envelope = JSON.parse(raw) as EncryptedEnvelope;
       if (envelope.salt !== bytesToBase64(this.activeSalt)) throw new Error("re-keyed");
-      const entries = await decryptEntriesWithKey(envelope, this.activeKey);
+      const entries = await decryptEntriesWithKey(envelope, key);
+      // Discard if this tab was wiped, locked or re-keyed while decrypting.
+      if (this.activeKey !== key) return "unchanged";
       this.ttl = envelope.ttl in TTL_MS ? envelope.ttl : this.ttl;
       this.entries = pruneExpiredEntries(entries, this.ttl);
       return "reloaded";
     } catch {
+      if (this.activeKey !== key) return "unchanged";
       this.lock();
       return "locked";
     }
@@ -346,6 +350,13 @@ export class HistoryVault {
     } else {
       removeKey(VAULT_STORAGE_KEY);
     }
+  }
+
+  /** Drop this tab's key and entries without touching storage (another tab already wiped it). */
+  forgetInMemory(): void {
+    this.lock();
+    const savedTtl = getString(VAULT_TTL_KEY, "session") as VaultTTL;
+    this.ttl = savedTtl in TTL_MS ? savedTtl : "session";
   }
 
   /** Complete emergency wipe: forgets key, memory list, and encrypted localStorage blob. */
