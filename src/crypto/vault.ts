@@ -233,9 +233,7 @@ export class HistoryVault {
   }
 
   getEntries(): VaultEntry[] {
-    const before = this.entries.length;
     this.entries = pruneExpiredEntries(this.entries, this.ttl);
-    if (this.entries.length !== before) void this.persist();
     return [...this.entries];
   }
 
