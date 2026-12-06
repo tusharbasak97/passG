@@ -14,6 +14,14 @@ const previewSecurityHeaders: Record<string, string> = {
 export default defineConfig({
   plugins: [
     {
+      // The CSP meta blocks Vite's injected dev styles and HMR socket; keep it for builds only.
+      name: "strip-csp-meta-in-dev",
+      apply: "serve",
+      transformIndexHtml(html) {
+        return html.replace(/\s*<meta\s+http-equiv="Content-Security-Policy"[^>]*\/?>/i, "");
+      },
+    },
+    {
       name: "vercel-preview-headers",
       configurePreviewServer(server) {
         server.middlewares.use((req, res, next) => {

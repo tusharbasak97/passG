@@ -105,6 +105,14 @@ export function calculateUniformEntropy(poolSize: number, length: number): Entro
   return buildReport(bits, poolSize);
 }
 
+/** log2 of a positive BigInt without overflowing doubles. */
+export function log2BigInt(value: bigint): number {
+  if (value <= 0n) return 0;
+  const bitLength = value.toString(2).length;
+  const shift = Math.max(0, bitLength - 53);
+  return Math.log2(Number(value >> BigInt(shift))) + shift;
+}
+
 /** Exact combinatorial entropy from a precomputed bit count and effective space label. */
 export function buildReport(bits: number, poolSize = 0): EntropyReport {
   const safeBits = Math.max(0, Math.round(bits));
