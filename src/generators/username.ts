@@ -26,18 +26,18 @@ export const DEFAULT_USERNAME_OPTIONS: UsernameOptions = {
   pattern: "{adj}_{noun}{2d}",
 };
 
-const MODERN_ADJECTIVES = [
+export const MODERN_ADJECTIVES = [
   "Swift", "Bright", "Dark", "Silent", "Mighty", "Fierce", "Noble", "Wild",
   "Cosmic", "Electric", "Quantum", "Crystal", "Shadow", "Thunder", "Neon", "Cyber",
   "Digital", "Mystic", "Storm", "Frost", "Blaze", "Steel", "Iron", "Crimson",
-  "Azure", "Emerald", "Nova", "Prime", "Core", "Next", "True", "Urban",
-  "North", "Blue", "Clear", "Flex", "Pure", "Apex", "Pulse", "Smart",
+  "Azure", "Emerald", "Nova", "Prime", "Next", "True", "Urban",
+  "North", "Blue", "Clear", "Flex", "Pure", "Apex", "Smart",
   "Edge", "Obsidian", "Cobalt", "Solar", "Lunar", "Astral", "Velvet", "Hyper",
-  "Zero", "Alpha", "Vector", "Static", "Kinetic", "Prism", "Arctic", "Ember",
-  "Aether", "Signal", "Cipher", "Silent", "Vortex", "Pixel", "Turbo", "Echo",
+  "Zero", "Alpha", "Static", "Kinetic", "Prism", "Arctic", "Ember",
+  "Aether", "Signal", "Cipher", "Vortex", "Pixel", "Turbo", "Echo",
 ];
 
-const MODERN_NOUNS = [
+export const MODERN_NOUNS = [
   "Wolf", "Tiger", "Eagle", "Lion", "Bear", "Fox", "Hawk", "Panther",
   "Ninja", "Samurai", "Knight", "Warrior", "Hunter", "Ranger", "Sage", "Wizard",
   "Striker", "Phantom", "Specter", "Ghost", "Viper", "Cobra", "Raven", "Falcon",
@@ -48,20 +48,20 @@ const MODERN_NOUNS = [
   "Beacon", "Relay", "Orbit", "Matrix", "Vector", "Shield", "Zenith", "Anchor",
 ];
 
-const FIRST_NAMES = [
+export const FIRST_NAMES = [
   "Alex", "Jordan", "Morgan", "Taylor", "Avery", "Cameron", "Sydney", "Drew",
   "Logan", "Riley", "Casey", "Parker", "Reese", "Emerson", "Harper", "Rowan",
   "Blake", "Hayden", "Payton", "Quinn", "Devon", "Skyler", "Kendall", "Sage",
   "Ellis", "Finley", "Adrian", "Julian", "Nolan", "Maya", "Elena", "Claire",
   "Hannah", "Lucas", "Mateo", "Ethan", "Liam", "Aria", "Noah", "Nadia",
-  "Soren", "Kiran", "Tariq", "Rohan", "Priya", "Elena", "Mina", "Caleb",
+  "Soren", "Kiran", "Tariq", "Rohan", "Priya", "Mina", "Caleb",
 ];
 
-const LAST_NAMES = [
+export const LAST_NAMES = [
   "Hughes", "Carter", "Bennett", "Morgan", "Reynolds", "Clark", "Dawson", "Ellis",
   "Foster", "Grant", "Hayes", "Jensen", "Keller", "Lawson", "Monroe", "Nash",
   "Porter", "Quincy", "Ramsey", "Sutton", "Mercer", "Vance", "Cross", "Sterling",
-  "Bishop", "Wells", "Brooks", "Reed", "Palmer", "Warren", "Cole", "Hayes",
+  "Bishop", "Wells", "Brooks", "Reed", "Palmer", "Warren", "Cole",
   "Chambers", "Griffin", "Harper", "Baxter", "Fleming", "Kerr", "Sloan", "Tate",
   "Basak", "Patel", "Chen", "Sato", "Kowalski", "Lindqvist", "Moreau", "Silva",
 ];

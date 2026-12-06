@@ -666,7 +666,6 @@ async function init(): Promise<void> {
   byId<HTMLSelectElement>("wordlistSelect").value = phraseOptions.wordlist;
   byId<HTMLSelectElement>("separatorSelect").value = phraseOptions.separator;
   byId<HTMLSelectElement>("casingSelect").value = phraseOptions.casing;
-  byId<HTMLInputElement>("entropicShuffleCheck").checked = phraseOptions.entropicShuffle;
 
   byId<HTMLInputElement>("syllableCount").value = String(pronOptions.syllableCount);
   byId("syllableCountVal").textContent = String(pronOptions.syllableCount);
@@ -835,11 +834,6 @@ async function init(): Promise<void> {
   });
   byId<HTMLSelectElement>("casingSelect").addEventListener("change", (e) => {
     phraseOptions = { ...phraseOptions, casing: (e.target as HTMLSelectElement).value as PassphraseCasing };
-    setJSON(STORAGE_KEYS.passphraseOpts, phraseOptions);
-    void doGenerate(true);
-  });
-  byId<HTMLInputElement>("entropicShuffleCheck").addEventListener("change", (e) => {
-    phraseOptions = { ...phraseOptions, entropicShuffle: (e.target as HTMLInputElement).checked };
     setJSON(STORAGE_KEYS.passphraseOpts, phraseOptions);
     void doGenerate(true);
   });

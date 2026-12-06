@@ -16,7 +16,7 @@ export interface PronounceableOptions {
 }
 
 export const DEFAULT_PRONOUNCEABLE_OPTIONS: PronounceableOptions = {
-  syllableCount: 4,
+  syllableCount: 5,
   includeDigits: true,
   includeSymbol: true,
   capitalize: true,

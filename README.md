@@ -18,12 +18,12 @@ Live deployment target: **Vercel** (`https://pass-g-kohl.vercel.app`)
 
 ## Key Capabilities
 
-- **Password Studio (`10–20` Normal, default `12` / `8–18` Advanced, default `10`)**: Quick presets per mode, lookalike exclusion (`i, l, 1, L, o, 0, O`), plus Advanced Modal for custom symbol exclusion, non-Latin curated scripts, runtime tofu-filtered emojis, guaranteed character classes, and balanced distribution.
-- **Passphrase Generator (`3–10` words)**: Offline wordlists (**EFF Large 7,776**, **EFF Short 1,296**, **BIP-39 2,048**), separators (`Digit+Symbol`, `-`, `_`, `.`, space), casing styles (`Title`, `lower`, `camel`, `UPPER`, `Random`), and prime-offset `entropicShuffle`.
-- **Pronounceable Mode**: Alternating CV/CVC phonetic syllable blocks (`3–8`) with optional digits, trailing symbol, and capitalization.
-- **Developer Secrets**: Prefixed API Keys (`128/256/512-bit`), Cryptographic Hex, Base64URL Tokens, UUID v4 (Random), UUID v7 (Time-Ordered), WPA3/WPA2 63-char keys, Smart PINs (anti-run/anti-repeat), and 8/10 Base32 Recovery Grids.
+- **Password Studio (`10–20` Normal, default `12` / `8–18` Advanced, default `10`)**: Quick presets per mode, lookalike exclusion (`i, I, l, L, 1, |, o, O, 0`), plus Advanced Modal for custom symbol exclusion, non-Latin curated scripts, runtime tofu-filtered emojis, guaranteed character classes, and balanced distribution.
+- **Passphrase Generator (`3–10` words)**: Offline wordlists (**EFF Large 7,776**, **EFF Short 1,296**, **BIP-39 2,048**), separators (`Digit+Symbol`, `-`, `_`, `.`, space), casing styles (`Title`, `lower`, `camel`, `UPPER`, `Random`). Words are independent CSPRNG draws, so no extra shuffle is applied.
+- **Pronounceable Mode**: Alternating CV/CVC phonetic syllable blocks (`3–8`, default `5` ≈ 72 bits) with optional digits, trailing symbol, and capitalization.
+- **Developer Secrets**: Prefixed API Keys (`128/256/512-bit`), Cryptographic Hex, Base64URL Tokens, UUID v4 (Random), UUID v7 (time-ordered IDs, not secrets), WPA3/WPA2 63-char keys, Smart PINs (anti-run/anti-repeat), and 8/10 Base32 Recovery Grids.
 - **Username Studio**: Multi-style generation (`Random`, `Professional`, `Gamer`, custom `{adj}_{noun}{2d}` patterns) with **GitHub**, **Discord**, **X/Twitter**, and **Reddit** rule enforcement and OWASP keyword sanitization.
-- **Offline Password Auditor + Opt-In HIBP**: Offline crack-time scoring, keyboard-walk checks, sequence checks, leetspeak dictionary matching, and calendar-year detection, plus strictly opt-in SHA-1 k-Anonymity HIBP prefix checking.
+- **Offline Password Auditor + Opt-In HIBP**: Offline crack-time scoring, keyboard-walk checks, sequence checks, leetspeak and diacritic-folded dictionary matching, per-position Unicode credit, and calendar-year detection, plus strictly opt-in SHA-1 k-Anonymity HIBP prefix checking.
 - **Workflow Power Tools**: `Intl.Segmenter` colorized syntax tokenizing + **NATO Phonetic** drawer, offline **SVG QR** & `WIFI:` QR export, unique **Batch** export (`.txt`, `.csv`, `.env`, AES-256-GCM `.encrypted.json`), OKLCH themes (`deep-void`, `oled`, `terminal`, `light`), and keyboard shortcuts (`Alt+G`, `Alt+C`, `Alt+X`).
 - **Industry-Ready Metadata & PWA**: Versioned Service Worker cache (`sw.js`), `/site.webmanifest`, `/robots.txt`, `/sitemap.xml`, `/humans.txt`, `/llms.txt`, `/llms-full.txt`, and `/.well-known/security.txt`.
 

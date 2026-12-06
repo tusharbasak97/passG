@@ -3,7 +3,7 @@ import { buildReport, calculateUniformEntropy, type EntropyReport } from "../cry
 
 /**
  * Developer & Cryptographic Secrets Generator:
- * - Prefixed API Keys (`sk_live_...`)
+ * - Prefixed API Keys (`sk_live_...`, Base62 sized to meet 128, 256, 512-bit)
  * - Hexadecimal keys (128, 256, 512-bit)
  * - Base64URL tokens (128, 256, 512-bit)
  * - UUID v4 (random) & UUID v7 (RFC 9562 time-ordered)
@@ -39,6 +39,11 @@ export const DEFAULT_SECRET_OPTIONS: SecretOptions = {
 };
 
 const BASE62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+
+/** Minimum Base62 length whose entropy meets `bits` (128 → 22, 256 → 43, 512 → 86). */
+export function apiKeyTokenLength(bits: number): number {
+  return Math.ceil(bits / Math.log2(BASE62.length));
+}
 const WPA_ASCII =
   "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*-_=+?";
 const RECOVERY_ALPHA = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"; // Unambiguous 32-char alphabet
@@ -191,7 +196,7 @@ export function generateSecret(partialOptions: Partial<SecretOptions> = {}): Sec
     case "api-key":
     default: {
       const safePrefix = (opts.apiPrefix || "sk_live_").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 20);
-      const tokenLen = opts.bitStrength === 512 ? 64 : opts.bitStrength === 128 ? 24 : 40;
+      const tokenLen = apiKeyTokenLength(opts.bitStrength);
       let token = "";
       for (let i = 0; i < tokenLen; i++) {
         token += BASE62[randInt(BASE62.length)];

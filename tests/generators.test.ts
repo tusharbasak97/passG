@@ -126,7 +126,6 @@ describe("Passphrase 2.0 & Wordlists", () => {
       wordlist: "eff-large",
       separator: "hyphen",
       casing: "lower",
-      entropicShuffle: true,
     });
     const parts = res.value.split("-");
     expect(parts).toHaveLength(6);

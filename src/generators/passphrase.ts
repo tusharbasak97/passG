@@ -1,4 +1,4 @@
-import { pick, randInt, shuffle } from "../crypto/random";
+import { pick, randInt } from "../crypto/random";
 import { buildReport, type EntropyReport } from "../crypto/entropy";
 
 /**
@@ -22,7 +22,6 @@ export interface PassphraseOptions {
   wordlist: WordlistId;
   separator: PassphraseSeparator;
   casing: PassphraseCasing;
-  entropicShuffle: boolean;
 }
 
 export const DEFAULT_PASSPHRASE_OPTIONS: PassphraseOptions = {
@@ -30,7 +29,6 @@ export const DEFAULT_PASSPHRASE_OPTIONS: PassphraseOptions = {
   wordlist: "eff-large",
   separator: "digit-symbol",
   casing: "title",
-  entropicShuffle: true,
 };
 
 const WORDLIST_PATHS: Record<WordlistId, string> = {
@@ -109,21 +107,6 @@ function applyCasing(word: string, index: number, casing: PassphraseCasing): str
   }
 }
 
-function entropicShuffle<T>(items: readonly T[]): T[] {
-  if (items.length < 2) return [...items];
-  let result = shuffle(items);
-  const primeOffsets = [3, 5, 7];
-
-  primeOffsets.forEach((prime, idx) => {
-    const offset = prime % result.length;
-    const rotated = result.slice(offset).concat(result.slice(0, offset));
-    const tweaked = idx % 2 === 0 ? rotated.toReversed() : rotated;
-    result = shuffle(tweaked);
-  });
-
-  return result;
-}
-
 export function calculatePassphraseEntropy(
   wordCount: number,
   dictSize: number,
@@ -160,13 +143,9 @@ export async function generatePassphrase(
   const words = await loadWordlist(opts.wordlist);
 
   // Direct Diceware draws (sampling WITH replacement for true log2(N)*k entropy)
-  let drawn: string[] = [];
+  const drawn: string[] = [];
   for (let i = 0; i < wordCount; i++) {
     drawn.push(words[randInt(words.length)]);
-  }
-
-  if (opts.entropicShuffle) {
-    drawn = entropicShuffle(drawn);
   }
 
   const formatted = drawn.map((word, idx) => applyCasing(word, idx, opts.casing));

@@ -48,7 +48,7 @@ export const DEFAULT_PASSWORD_OPTIONS: PasswordOptions = {
   excludeSymbols: "",
 };
 
-const LOOKALIKES = new Set(["i", "l", "1", "L", "o", "0", "O"]);
+const LOOKALIKES = new Set(["i", "I", "l", "L", "1", "|", "o", "O", "0"]);
 
 const LOWERCASE_CHARS = Array.from("abcdefghijklmnopqrstuvwxyz");
 const UPPERCASE_CHARS = Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
@@ -183,7 +183,7 @@ export function generatePassword(
     const lower = filterPool(LOWERCASE_CHARS, true);
     const upper = filterPool(UPPERCASE_CHARS, true);
     const nums = filterPool(NUMBER_CHARS, true);
-    const syms = filterPool(SYMBOL_CHARS, false);
+    const syms = filterPool(SYMBOL_CHARS, true);
     if (lower.length) pools.push(lower);
     if (upper.length) pools.push(upper);
     if (nums.length) pools.push(nums);
@@ -192,7 +192,7 @@ export function generatePassword(
     const lower = opts.lowercase ? filterPool(LOWERCASE_CHARS, true) : [];
     const upper = opts.uppercase ? filterPool(UPPERCASE_CHARS, true) : [];
     const nums = opts.numbers ? filterPool(NUMBER_CHARS, true) : [];
-    const syms = opts.symbols ? filterPool(SYMBOL_CHARS, false) : [];
+    const syms = opts.symbols ? filterPool(SYMBOL_CHARS, true) : [];
     const extSyms = opts.extendedSymbols ? filterPool(EXTENDED_SYMBOL_CHARS, false) : [];
     const nonLatin = opts.nonLatin ? filterPool(CURATED_NON_LATIN_CHARS, false) : [];
     const emojiSource =

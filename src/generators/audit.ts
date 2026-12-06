@@ -40,6 +40,14 @@ const COMMON_WEAK_WORDS = [
   "ashley", "michael", "charlie", "mustang", "jordan", "jennifer",
 ];
 
+const NON_ASCII_BITS_PER_UNIQUE = 7;
+const NON_ASCII_BITS_PER_REPEAT = 1;
+
+/** Strip diacritics so `pässwörd` or `café` cannot dodge dictionary and sequence checks. */
+function foldDiacritics(input: string): string {
+  return input.normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+}
+
 function normalizeLeet(input: string): string {
   return input
     .toLowerCase()
@@ -93,15 +101,25 @@ export function auditPasswordOffline(pwd: string): AuditResult {
     };
   }
 
-  let observedPool = 0;
-  if (/[a-z]/.test(pwd)) observedPool += 26;
-  if (/[A-Z]/.test(pwd)) observedPool += 26;
-  if (/[0-9]/.test(pwd)) observedPool += 10;
-  if (/[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]/.test(pwd)) observedPool += 33;
-  if (/[^\x00-\x7f]/.test(pwd)) observedPool += 128;
+  // ASCII positions are scored against the observed ASCII pool; non-ASCII graphemes get a
+  // conservative per-position credit instead of inflating the pool for every character.
+  const asciiGraphemes = graphemes.filter((g) => /^[\x00-\x7f]$/.test(g));
+  const nonAsciiGraphemes = graphemes.filter((g) => !/^[\x00-\x7f]$/.test(g));
+  const asciiText = asciiGraphemes.join("");
+
+  let asciiPool = 0;
+  if (/[a-z]/.test(asciiText)) asciiPool += 26;
+  if (/[A-Z]/.test(asciiText)) asciiPool += 26;
+  if (/[0-9]/.test(asciiText)) asciiPool += 10;
+  if (/[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]/.test(asciiText)) asciiPool += 33;
+  const observedPool = asciiPool + (nonAsciiGraphemes.length > 0 ? 128 : 0);
 
   const uniqueCount = new Set(graphemes).size;
-  let effectiveBits = Math.log2(Math.max(2, observedPool)) * length;
+  const uniqueNonAscii = new Set(nonAsciiGraphemes).size;
+  let effectiveBits =
+    asciiGraphemes.length * Math.log2(Math.max(2, asciiPool)) +
+    uniqueNonAscii * NON_ASCII_BITS_PER_UNIQUE +
+    (nonAsciiGraphemes.length - uniqueNonAscii) * NON_ASCII_BITS_PER_REPEAT;
   let penaltyBits = 0;
 
   if (length < 12) {
@@ -137,7 +155,8 @@ export function auditPasswordOffline(pwd: string): AuditResult {
   }
 
   // Check keyboard walks
-  const lower = pwd.toLowerCase();
+  const folded = foldDiacritics(pwd);
+  const lower = folded.toLowerCase();
   const walkFound = KEYBOARD_WALKS.some((row) => {
     for (let i = 0; i <= row.length - 4; i++) {
       if (lower.includes(row.slice(i, i + 4))) return true;
@@ -153,7 +172,7 @@ export function auditPasswordOffline(pwd: string): AuditResult {
   }
 
   // Check sequential runs
-  if (hasSequentialRun(pwd, 4)) {
+  if (hasSequentialRun(folded, 4)) {
     findings.push({
       severity: "warning",
       message: "Contains sequential characters or digits (e.g., abcd or 4321).",
@@ -171,7 +190,7 @@ export function auditPasswordOffline(pwd: string): AuditResult {
   }
 
   // Check common breached dictionary words + leetspeak normalization
-  const leetNorm = normalizeLeet(pwd);
+  const leetNorm = normalizeLeet(folded);
   const matchedWord = COMMON_WEAK_WORDS.find(
     (word) => lower.includes(word) || leetNorm.includes(word)
   );
