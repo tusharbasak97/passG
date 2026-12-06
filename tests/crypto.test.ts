@@ -111,6 +111,29 @@ describe("Encrypted History Vault (Web Crypto AES-256-GCM + PBKDF2)", () => {
     expect(b.hasPersistedVault()).toBe(false);
   });
 
+  it("a remote panic wipe only forgets memory and keeps a newer vault", async () => {
+    const a = new HistoryVault();
+    await a.setupPin("tabs-1234", "24h");
+    await a.addEntry("password", "Newer", 80);
+    const b = new HistoryVault();
+    await b.unlock("tabs-1234");
+    b.forgetInMemory();
+    expect(b.isUnlocked()).toBe(false);
+    expect(a.hasPersistedVault()).toBe(true);
+  });
+
+  it("discards a reload that finishes after the tab was wiped", async () => {
+    const a = new HistoryVault();
+    await a.setupPin("tabs-1234", "24h");
+    await a.addEntry("password", "Secret", 80);
+    const b = new HistoryVault();
+    await b.unlock("tabs-1234");
+    const pending = b.syncFromStorage();
+    b.panicWipe();
+    expect(await pending).toBe("unchanged");
+    expect(b.getEntries()).toEqual([]);
+  });
+
   it("keeps entries generated while locked when the vault is unlocked", async () => {
     const vault = new HistoryVault();
     await vault.setupPin("vault-5678", "24h");
