@@ -158,8 +158,9 @@ export async function copyToClipboard(
         // Ignore haptic failure
       }
     }
-    flashToast(label, "success");
-    announce(label);
+    const message = autoClearSeconds > 0 ? `${label} · clears in ${autoClearSeconds}s` : label;
+    flashToast(message, "success");
+    announce(message);
 
     cancelClipboardAutoClear(onTick);
     if (autoClearSeconds > 0) {
