@@ -93,6 +93,24 @@ describe("Encrypted History Vault (Web Crypto AES-256-GCM + PBKDF2)", () => {
     expect(vault.getEntries()).toHaveLength(0);
   });
 
+  it("syncs with another tab: reloads its entries and cannot resurrect a wiped vault", async () => {
+    const a = new HistoryVault();
+    await a.setupPin("tabs-1234", "24h");
+    const b = new HistoryVault();
+    await b.unlock("tabs-1234");
+
+    await a.addEntry("password", "FromTabA", 80);
+    expect(await b.syncFromStorage()).toBe("reloaded");
+    await b.addEntry("password", "FromTabB", 80);
+    const fresh = new HistoryVault();
+    expect((await fresh.unlock("tabs-1234")).map((e) => e.value)).toEqual(["FromTabB", "FromTabA"]);
+
+    a.panicWipe();
+    expect(await b.syncFromStorage()).toBe("wiped");
+    await b.addEntry("password", "AfterWipe", 80);
+    expect(b.hasPersistedVault()).toBe(false);
+  });
+
   it("keeps entries generated while locked when the vault is unlocked", async () => {
     const vault = new HistoryVault();
     await vault.setupPin("vault-5678", "24h");

@@ -2,7 +2,7 @@ import "./styles/index.css";
 
 import { randInt } from "./crypto/random";
 import { type EntropyReport } from "./crypto/entropy";
-import { HistoryVault, type CredentialType, type VaultTTL } from "./crypto/vault";
+import { HistoryVault, VAULT_STORAGE_KEY, type CredentialType, type VaultTTL } from "./crypto/vault";
 import {
   DEFAULT_PASSWORD_OPTIONS,
   PASSWORD_LENGTH_SETTINGS,
@@ -726,6 +726,15 @@ async function init(): Promise<void> {
   byId("mobileStickyBar").classList.toggle("hidden", activeMode === "audit");
 
   // 6. Event listeners
+  window.addEventListener("storage", (e) => {
+    if (e.key !== null && e.key !== VAULT_STORAGE_KEY) return;
+    void vault.syncFromStorage().then((result) => {
+      if (result === "wiped") flashToast("Vault was wiped in another tab", "warning");
+      if (result === "locked") flashToast("Vault changed in another tab — unlock again", "warning");
+      renderHistory();
+    });
+  });
+
   byId("privateSwitch").addEventListener("click", () => {
     setPrivateMode(!isPrivateMode, true);
   });

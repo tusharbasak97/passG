@@ -157,14 +157,21 @@ export async function decryptPayload(
   envelope: EncryptedEnvelope,
   passphrase: string
 ): Promise<{ entries: VaultEntry[]; key: CryptoKey; salt: Uint8Array }> {
-  const subtle = getSubtle();
   const salt = base64ToBytes(envelope.salt);
+  const key = await deriveVaultKey(passphrase, salt, envelope.iter || PBKDF2_ITERATIONS);
+  const entries = await decryptEntriesWithKey(envelope, key);
+  return { entries, key, salt };
+}
+
+/** Decrypt an envelope with an already-derived key. */
+export async function decryptEntriesWithKey(
+  envelope: EncryptedEnvelope,
+  key: CryptoKey
+): Promise<VaultEntry[]> {
   const iv = base64ToBytes(envelope.iv);
   const ciphertext = base64ToBytes(envelope.ciphertext);
-  const key = await deriveVaultKey(passphrase, salt, envelope.iter || PBKDF2_ITERATIONS);
-
   try {
-    const plainBuffer = await subtle.decrypt(
+    const plainBuffer = await getSubtle().decrypt(
       { name: "AES-GCM", iv: toArrayBuffer(iv) },
       key,
       toArrayBuffer(ciphertext)
@@ -173,8 +180,7 @@ export async function decryptPayload(
       new Uint8Array(plainBuffer)
     );
     const parsed = JSON.parse(decoded);
-    const entries = Array.isArray(parsed) ? (parsed as VaultEntry[]) : [];
-    return { entries, key, salt };
+    return Array.isArray(parsed) ? (parsed as VaultEntry[]) : [];
   } catch (err) {
     throw new Error("Incorrect Vault PIN or corrupted vault payload.", { cause: err });
   }
@@ -287,6 +293,42 @@ export class HistoryVault {
       await this.persist();
     }
     return [...this.entries];
+  }
+
+  /**
+   * Re-read the vault after another tab changed it. A removed blob (panic wipe, session TTL,
+   * clear) drops this tab's key and entries so it cannot write the vault back; a re-keyed
+   * blob locks this tab; otherwise entries are reloaded so later writes don't overwrite them.
+   */
+  async syncFromStorage(): Promise<"wiped" | "locked" | "reloaded" | "unchanged"> {
+    const savedTtl = getString(VAULT_TTL_KEY, "session") as VaultTTL;
+    const raw = getString(VAULT_STORAGE_KEY, "");
+    if (!raw) {
+      if (!this.activeKey) {
+        this.ttl = savedTtl in TTL_MS ? savedTtl : "session";
+        return "unchanged";
+      }
+      this.activeKey = null;
+      this.activeSalt = null;
+      this.entries = [];
+      this.ttl = savedTtl in TTL_MS ? savedTtl : "session";
+      return "wiped";
+    }
+    if (!this.activeKey || !this.activeSalt) {
+      this.ttl = savedTtl in TTL_MS ? savedTtl : this.ttl;
+      return "unchanged";
+    }
+    try {
+      const envelope = JSON.parse(raw) as EncryptedEnvelope;
+      if (envelope.salt !== bytesToBase64(this.activeSalt)) throw new Error("re-keyed");
+      const entries = await decryptEntriesWithKey(envelope, this.activeKey);
+      this.ttl = envelope.ttl in TTL_MS ? envelope.ttl : this.ttl;
+      this.entries = pruneExpiredEntries(entries, this.ttl);
+      return "reloaded";
+    } catch {
+      this.lock();
+      return "locked";
+    }
   }
 
   lock(): void {
