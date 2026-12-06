@@ -1,5 +1,5 @@
 import { randInt, shuffle } from "../crypto/random";
-import { calculateUniformEntropy, type EntropyReport } from "../crypto/entropy";
+import { buildReport, calculateUniformEntropy, log2BigInt, type EntropyReport } from "../crypto/entropy";
 import { getJSONArray, setJSON } from "../utils/storage";
 import { isSafePrintableChar, sanitizeExcludedSymbols } from "../utils/sanitizer";
 
@@ -221,23 +221,61 @@ export function generatePassword(
   const combinedPool = Array.from(new Set(pools.flat()));
   const poolSize = combinedPool.length;
 
-  // Guarantee at least 1 character from each active class (shuffled pool order if length < pools.length)
-  const orderedPools = length < pools.length ? shuffle(pools).slice(0, length) : pools;
-  const outputChars: string[] = [];
-
-  for (const pool of orderedPools) {
-    outputChars.push(pool[randInt(pool.length)]);
+  let value: string;
+  let report: EntropyReport;
+  if (length >= pools.length) {
+    // Rejection sampling: uniform over every string that has >= 1 char from each class.
+    value = "";
+    for (let attempt = 0; attempt < MAX_CLASS_ATTEMPTS && !value; attempt++) {
+      const chars = Array.from({ length }, () => combinedPool[randInt(poolSize)]);
+      if (pools.every((pool) => chars.some((c) => pool.includes(c)))) value = chars.join("");
+    }
+    if (!value) value = guaranteedClassFill(pools, combinedPool, length);
+    report = buildReport(classConstrainedEntropyBits(pools, combinedPool, length), poolSize);
+  } else {
+    value = guaranteedClassFill(pools, combinedPool, length);
+    report = calculateUniformEntropy(poolSize, length);
   }
-
-  // Fill remaining characters WITH replacement uniformly from the combined active pool
-  while (outputChars.length < length) {
-    outputChars.push(combinedPool[randInt(poolSize)]);
-  }
-
-  const value = shuffle(outputChars).join("");
-  const report = calculateUniformEntropy(poolSize, length);
 
   return { value, poolSize, length, report };
+}
+
+const MAX_CLASS_ATTEMPTS = 4096;
+
+/** Legacy fill used when rejection sampling is not applicable (length < classes) or exhausted. */
+function guaranteedClassFill(pools: string[][], combinedPool: string[], length: number): string {
+  const orderedPools = length < pools.length ? shuffle(pools).slice(0, length) : pools;
+  const outputChars = orderedPools.map((pool) => pool[randInt(pool.length)]);
+  while (outputChars.length < length) {
+    outputChars.push(combinedPool[randInt(combinedPool.length)]);
+  }
+  return shuffle(outputChars).join("");
+}
+
+/**
+ * log2 of the number of length-n strings over `combinedPool` containing >= 1 char of every
+ * class (inclusion-exclusion over class subsets, exact via BigInt).
+ */
+export function classConstrainedEntropyBits(
+  pools: readonly (readonly string[])[],
+  combinedPool: readonly string[],
+  length: number
+): number {
+  const n = BigInt(length);
+  let total = 0n;
+  for (let mask = 0; mask < 1 << pools.length; mask++) {
+    const banned = new Set<string>();
+    let parity = 0;
+    pools.forEach((pool, i) => {
+      if (mask & (1 << i)) {
+        parity ^= 1;
+        pool.forEach((c) => banned.add(c));
+      }
+    });
+    const allowed = BigInt(combinedPool.filter((c) => !banned.has(c)).length);
+    total += parity ? -(allowed ** n) : allowed ** n;
+  }
+  return total > 0n ? log2BigInt(total) : 0;
 }
 
 /** Compute exact pool entropy for a given set of options without mutating state. */

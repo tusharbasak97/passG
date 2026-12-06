@@ -306,6 +306,14 @@
                 <span>Character Sets</span>
               </button>
             </div>
+            <details class="how-it-works">
+              <summary>How it works</summary>
+              <ul>
+                <li>Each character is drawn with <code>crypto.getRandomValues()</code> using rejection sampling, so every pool character is equally likely (no modulo bias).</li>
+                <li>Whole candidates are re-drawn until every enabled character class appears, making the result uniform over all valid passwords.</li>
+                <li>Entropy = log<sub>2</sub>(number of valid passwords), counted exactly by inclusion–exclusion (just under length × log<sub>2</sub>(pool)).</li>
+              </ul>
+            </details>
           </div>
 
           <!-- Panel 2: Passphrase -->
@@ -348,6 +356,14 @@
                 </select>
               </label>
             </div>
+            <details class="how-it-works">
+              <summary>How it works</summary>
+              <ul>
+                <li>Words are drawn independently, with replacement, from EFF Large (7,776), BIP-39 (2,048) or EFF Short (1,296).</li>
+                <li>Entropy = words × log<sub>2</sub>(list size), plus log<sub>2</sub>(150) per gap for digit + symbol separators and 1 bit per word for Random case.</li>
+                <li>Fixed separators and fixed casing add no entropy.</li>
+              </ul>
+            </details>
           </div>
 
           <!-- Panel 3: Pronounceable -->
@@ -384,6 +400,14 @@
                 </label>
               </div>
             </div>
+            <details class="how-it-works">
+              <summary>How it works</summary>
+              <ul>
+                <li>Alternates consonant-vowel-consonant-vowel blocks (17 × 5 × 17 × 5 = 7,225 options) and consonant-vowel-consonant blocks (17 × 5 × 14 = 1,190).</li>
+                <li>Random capitals add 1 bit per block after the first; a 2-digit number (90 options) and a final symbol add log<sub>2</sub> of their choices.</li>
+                <li>The default of 5 blocks clears the 60-bit Strong threshold.</li>
+              </ul>
+            </details>
           </div>
 
           <!-- Panel 4: Developer & Crypto Secrets -->
@@ -433,6 +457,14 @@
                 </select>
               </label>
             </div>
+            <details class="how-it-works">
+              <summary>How it works</summary>
+              <ul>
+                <li>API key: the prefix adds nothing; the token is ⌈bits ÷ log<sub>2</sub>62⌉ Base62 characters. Hex and Base64URL encode raw random bytes.</li>
+                <li>UUID v4 has 122 random bits. UUID v7 is a 48-bit millisecond timestamp plus 74 random bits: a sortable ID, not a secret.</li>
+                <li>Smart PIN rejects repeats, pairs and 4-digit runs; entropy = log<sub>2</sub>(number of accepted PINs). Recovery codes use a 32-character unambiguous alphabet (40 bits each).</li>
+              </ul>
+            </details>
           </div>
 
           <!-- Panel 5: Username Studio -->
@@ -496,6 +528,14 @@
               <span class="field-label">Custom Pattern ({adj}, {noun}, {kw}, {2d}, {3d}, {4d})</span>
               <input type="text" id="usernamePatternInput" class="text-input mono" value="{adj}_{noun}{2d}" maxlength="64" />
             </label>
+            <details class="how-it-works">
+              <summary>How it works</summary>
+              <ul>
+                <li>Picks one enabled style at random: adjective + noun, name formats, gamer leetspeak, or your template ({adj}, {noun}, {first}, {last}, {kw}, {2d}–{4d}).</li>
+                <li>Platform rules then trim and clean the handle (GitHub ≤ 39, Discord 2–32 lowercase, X 4–15, Reddit 3–20).</li>
+                <li>Usernames are public identifiers, so no strength is shown.</li>
+              </ul>
+            </details>
           </div>
 
           <!-- Panel 6: Password Auditor -->
@@ -552,6 +592,14 @@
                 Opt-in live v3 query: sends solely the first 5 SHA-1 hex chars to api.pwnedpasswords.com.
               </span>
             </div>
+            <details class="how-it-works">
+              <summary>How it works</summary>
+              <ul>
+                <li>Runs entirely in your browser: ASCII characters × log<sub>2</sub>(observed character classes), plus 7 bits per unique non-ASCII character.</li>
+                <li>Deducts for short length, repeats, keyboard walks, sequences, years and common words, checked after removing accents and undoing leetspeak.</li>
+                <li>Breach check is opt-in: SHA-1 is computed locally and only the first 5 hex characters go to Have I Been Pwned (padded responses, k-anonymity).</li>
+              </ul>
+            </details>
           </div>
           </div>
         </section>

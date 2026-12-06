@@ -233,7 +233,9 @@ export class HistoryVault {
   }
 
   getEntries(): VaultEntry[] {
+    const before = this.entries.length;
     this.entries = pruneExpiredEntries(this.entries, this.ttl);
+    if (this.entries.length !== before) void this.persist();
     return [...this.entries];
   }
 
@@ -279,9 +281,11 @@ export class HistoryVault {
     this.activeSalt = salt;
     this.ttl = envelope.ttl in TTL_MS ? envelope.ttl : this.ttl;
     setString(VAULT_TTL_KEY, this.ttl);
-    const valid = pruneExpiredEntries(entries, this.ttl);
-    this.entries = valid;
-    if (valid.length !== entries.length) {
+    const knownIds = new Set(entries.map((e) => e.id));
+    const unsaved = this.entries.filter((e) => !knownIds.has(e.id));
+    const merged = pruneExpiredEntries([...unsaved, ...entries].sort((a, b) => b.ts - a.ts), this.ttl);
+    this.entries = merged;
+    if (unsaved.length > 0 || merged.length !== entries.length) {
       await this.persist();
     }
     return [...this.entries];

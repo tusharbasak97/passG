@@ -93,6 +93,21 @@ describe("Encrypted History Vault (Web Crypto AES-256-GCM + PBKDF2)", () => {
     expect(vault.getEntries()).toHaveLength(0);
   });
 
+  it("keeps entries generated while locked when the vault is unlocked", async () => {
+    const vault = new HistoryVault();
+    await vault.setupPin("vault-5678", "24h");
+    await vault.addEntry("password", "SavedBeforeLock", 80);
+    vault.lock();
+    await vault.addEntry("passphrase", "Made-While-Locked", 70);
+
+    const unlocked = await vault.unlock("vault-5678");
+    expect(unlocked.map((e) => e.value)).toEqual(["Made-While-Locked", "SavedBeforeLock"]);
+
+    vault.lock();
+    expect((await vault.unlock("vault-5678")).map((e) => e.value)).toContain("Made-While-Locked");
+    vault.panicWipe();
+  });
+
   it("prunes expired entries based on TTL", () => {
     const now = Date.now();
     const list = [

@@ -90,6 +90,8 @@ let currentOutput = "";
 let currentReport: EntropyReport | null = null;
 const undoStack: HistorySnapshot[] = [];
 const MAX_UNDO = 30;
+let currentOutputCommitted = false;
+let generationSeq = 0;
 
 let pwdOptions: PasswordOptions = getJSONObject(STORAGE_KEYS.passwordOpts, DEFAULT_PASSWORD_OPTIONS);
 pwdOptions.length = loadPasswordLengthForMode(pwdOptions.mode);
@@ -182,13 +184,13 @@ function renderPhoneticDrawer(): void {
 }
 
 function updateUndoButtons(): void {
-  const disabled = undoStack.length === 0;
+  const disabled = !undoStack.some((snap) => snap.mode === activeMode);
   byId<HTMLButtonElement>("undoBtn").disabled = disabled;
   byId<HTMLButtonElement>("mobileUndoBtn").disabled = disabled;
 }
 
 function pushUndoSnapshot(): void {
-  if (!currentOutput || activeMode === "audit") return;
+  if (!currentOutput || !currentOutputCommitted || activeMode === "audit") return;
   undoStack.unshift({
     mode: activeMode as CredentialType,
     value: currentOutput,
@@ -312,7 +314,7 @@ function renderHistory(): void {
   if (isPrivateMode) {
     const li = document.createElement("li");
     li.className = "history-empty";
-    li.textContent = "Private session enabled — zero history stored in memory or disk.";
+    li.textContent = "Private session enabled — new items are not added to history.";
     list.replaceChildren(li);
     return;
   }
@@ -429,10 +431,14 @@ async function generateOneForMode(mode: CredentialType): Promise<{
 async function doGenerate(recordHistory = true): Promise<void> {
   if (activeMode === "audit") return;
 
-  pushUndoSnapshot();
   const mode = activeMode as CredentialType;
+  const seq = ++generationSeq;
   const { value, report } = await generateOneForMode(mode);
+  // Drop results superseded by a newer request or a tab switch (async passphrase loads).
+  if (seq !== generationSeq || activeMode !== mode) return;
+  pushUndoSnapshot();
   applyOutputDisplay(value, report);
+  currentOutputCommitted = recordHistory;
 
   if (recordHistory && !isPrivateMode) {
     await vault.addEntry(mode, value, report?.entropy);
@@ -441,10 +447,13 @@ async function doGenerate(recordHistory = true): Promise<void> {
 }
 
 function handleUndo(): void {
-  const prev = undoStack.shift();
-  if (!prev) return;
+  const idx = undoStack.findIndex((snap) => snap.mode === activeMode);
+  if (idx === -1) return;
+  const [prev] = undoStack.splice(idx, 1);
+  generationSeq++;
   updateUndoButtons();
   applyOutputDisplay(prev.value, prev.report);
+  currentOutputCommitted = true;
   flashToast("Restored previous output", "info");
   announce("Restored previous output");
 }
@@ -543,7 +552,10 @@ async function renderBatchDialog(): Promise<void> {
     cp.className = "btn sm";
     cp.textContent = "Copy";
     cp.addEventListener("click", () => {
-      void copyToClipboard(item.value);
+      void copyToClipboard(item.value, {
+        autoClearSeconds: getAutoClearSeconds(),
+        onTick: updateClipboardCountdown,
+      });
     });
     li.append(left, cp);
     return li;
@@ -571,7 +583,15 @@ async function triggerPanicWipe(): Promise<void> {
   byId("passwordOutput").replaceChildren();
   byId("phoneticDrawer").classList.add("hidden");
   byId("phoneticBtn").setAttribute("aria-expanded", "false");
-  byId<HTMLInputElement>("auditInput").value = "";
+  currentOutputCommitted = false;
+  generationSeq++;
+  currentBatchItems = [];
+  byId("batchList").replaceChildren();
+  byId("qrMount").replaceChildren();
+  byId("qrPayloadPreview").textContent = "";
+  for (const id of ["auditInput", "batchExportPassphrase", "vaultPinInput", "qrWifiSsid"]) {
+    byId<HTMLInputElement>(id).value = "";
+  }
   renderAuditView();
   cancelClipboardAutoClear(updateClipboardCountdown);
   try {
@@ -684,6 +704,7 @@ async function init(): Promise<void> {
   initModeTabs(byId("modeTablist"), activeMode, (mode) => {
     activeMode = mode;
     setString(STORAGE_KEYS.activeMode, mode);
+    updateUndoButtons();
     const isAudit = mode === "audit";
     byId("sharedOutputArea").classList.toggle("hidden", isAudit);
     byId("mobileStickyBar").classList.toggle("hidden", isAudit);
@@ -940,6 +961,8 @@ async function init(): Promise<void> {
     userOptions = { ...userOptions, pattern: (e.target as HTMLInputElement).value };
     setJSON(STORAGE_KEYS.usernameOpts, userOptions);
   });
+  byId("usernameKeyword").addEventListener("change", () => void doGenerate(true));
+  byId("usernamePatternInput").addEventListener("change", () => void doGenerate(true));
 
   // Shared Action Buttons & Mobile Sticky Bar
   byId("generateBtn").addEventListener("click", () => void doGenerate(true));
@@ -1000,7 +1023,7 @@ async function init(): Promise<void> {
     a.href = url;
     a.download = qrMode === "wifi" ? "passg-wifi-qr.svg" : "passg-secret-qr.svg";
     a.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
   byId("qrCloseBtn").addEventListener("click", () => void closeModalDialog(qrDialog));
   byId("qrDoneBtn").addEventListener("click", () => void closeModalDialog(qrDialog));
@@ -1024,6 +1047,8 @@ async function init(): Promise<void> {
   byId("batchCopyAllBtn").addEventListener("click", () => {
     void copyToClipboard(currentBatchItems.map((i) => i.value).join("\n"), {
       label: "Copied batch to clipboard",
+      autoClearSeconds: getAutoClearSeconds(),
+      onTick: updateClipboardCountdown,
     });
   });
 
@@ -1039,7 +1064,7 @@ async function init(): Promise<void> {
       a.href = url;
       a.download = file.filename;
       a.click();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       flashToast(`Exported ${file.filename}`, "success");
     } catch (err) {
       flashToast(err instanceof Error ? err.message : "Export failed", "error");
@@ -1085,6 +1110,7 @@ async function init(): Promise<void> {
     status.textContent = "Checking HIBP live v3 range (5-char SHA-1 prefix)...";
     try {
       const { pwnedCount, prefix } = await checkHibpPwned(pwd);
+      if (byId<HTMLInputElement>("auditInput").value !== pwd) return;
       if (pwnedCount > 0) {
         status.className = "finding-item finding-critical";
         status.textContent = `Breached! Found in ${pwnedCount.toLocaleString()} breach records (prefix ${prefix}). Do not reuse this password.`;
@@ -1122,6 +1148,14 @@ async function init(): Promise<void> {
 
     try {
       if (ttl === "session") {
+        if (
+          vault.hasPersistedVault() &&
+          !(await showConfirmDialog(
+            "Switching to Session only deletes the encrypted history saved on this device. Continue?"
+          ))
+        ) {
+          return;
+        }
         await vault.setTTL("session");
         renderHistory();
         void closeModalDialog(vaultDialog);
