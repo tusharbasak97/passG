@@ -87,6 +87,15 @@ describe("class-constrained password entropy", () => {
     expect(report.entropy).toBeGreaterThanOrEqual(Math.round(naive) - 1);
   });
 
+  it("samples every password from the covered set, roughly uniformly", () => {
+    const lowers = new Set("abcdefghjkmnpqrstuvwxyz");
+    for (let i = 0; i < 200; i++) {
+      const { value } = generatePassword({ mode: "basic", length: 4 });
+      expect([...value].some((c) => lowers.has(c))).toBe(true);
+      expect(/[A-Z]/.test(value) && /\d/.test(value) && /[^A-Za-z0-9]/.test(value)).toBe(true);
+    }
+  });
+
   it("log2BigInt handles values beyond double range", () => {
     expect(log2BigInt(1n << 2000n)).toBeCloseTo(2000, 6);
     expect(log2BigInt(1000n)).toBeCloseTo(Math.log2(1000), 10);

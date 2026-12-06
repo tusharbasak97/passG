@@ -1,4 +1,4 @@
-import { randInt, shuffle } from "../crypto/random";
+import { randBytes, randInt, shuffle } from "../crypto/random";
 import { buildReport, calculateUniformEntropy, log2BigInt, type EntropyReport } from "../crypto/entropy";
 import { getJSONArray, setJSON } from "../utils/storage";
 import { isSafePrintableChar, sanitizeExcludedSymbols } from "../utils/sanitizer";
@@ -224,14 +224,9 @@ export function generatePassword(
   let value: string;
   let report: EntropyReport;
   if (length >= pools.length) {
-    // Rejection sampling: uniform over every string that has >= 1 char from each class.
-    value = "";
-    for (let attempt = 0; attempt < MAX_CLASS_ATTEMPTS && !value; attempt++) {
-      const chars = Array.from({ length }, () => combinedPool[randInt(poolSize)]);
-      if (pools.every((pool) => chars.some((c) => pool.includes(c)))) value = chars.join("");
-    }
-    if (!value) value = guaranteedClassFill(pools, combinedPool, length);
-    report = buildReport(classConstrainedEntropyBits(pools, combinedPool, length), poolSize);
+    const space = new ClassCoverageSpace(pools, combinedPool);
+    value = space.sample(length);
+    report = buildReport(log2BigInt(space.count(length, 0)), poolSize);
   } else {
     value = guaranteedClassFill(pools, combinedPool, length);
     report = calculateUniformEntropy(poolSize, length);
@@ -240,9 +235,7 @@ export function generatePassword(
   return { value, poolSize, length, report };
 }
 
-const MAX_CLASS_ATTEMPTS = 4096;
-
-/** Legacy fill used when rejection sampling is not applicable (length < classes) or exhausted. */
+/** Used when there are more classes than positions: picks `length` distinct classes. */
 function guaranteedClassFill(pools: string[][], combinedPool: string[], length: number): string {
   const orderedPools = length < pools.length ? shuffle(pools).slice(0, length) : pools;
   const outputChars = orderedPools.map((pool) => pool[randInt(pool.length)]);
@@ -252,29 +245,102 @@ function guaranteedClassFill(pools: string[][], combinedPool: string[], length: 
   return shuffle(outputChars).join("");
 }
 
+/** Uniform CSPRNG integer in [0, max) for BigInt bounds (rejection sampling on whole bytes). */
+function randBigIntBelow(max: bigint): bigint {
+  const bits = max.toString(2).length;
+  const bytes = Math.ceil(bits / 8);
+  const topMask = (1 << (bits - (bytes - 1) * 8)) - 1;
+  for (;;) {
+    const buf = randBytes(bytes);
+    buf[0] &= topMask;
+    let n = 0n;
+    for (const b of buf) n = (n << 8n) | BigInt(b);
+    if (n < max) return n;
+  }
+}
+
 /**
- * log2 of the number of length-n strings over `combinedPool` containing >= 1 char of every
- * class (inclusion-exclusion over class subsets, exact via BigInt).
+ * Strings over `combinedPool` that contain >= 1 char of every class. `count` is exact
+ * (inclusion-exclusion); `sample` draws uniformly from that set one position at a time.
  */
+class ClassCoverageSpace {
+  private readonly groups: { mask: number; chars: string[] }[];
+  private readonly allowed: bigint[];
+  private readonly full: number;
+  private readonly memo = new Map<string, bigint>();
+  private readonly pow = new Map<number, bigint[]>();
+
+  constructor(pools: readonly (readonly string[])[], combinedPool: readonly string[]) {
+    this.full = (1 << pools.length) - 1;
+    const byMask = new Map<number, string[]>();
+    for (const c of combinedPool) {
+      let mask = 0;
+      pools.forEach((pool, i) => {
+        if (pool.includes(c)) mask |= 1 << i;
+      });
+      const list = byMask.get(mask) ?? [];
+      list.push(c);
+      byMask.set(mask, list);
+    }
+    this.groups = [...byMask].map(([mask, chars]) => ({ mask, chars }));
+    this.allowed = Array.from({ length: this.full + 1 }, (_, banned) =>
+      BigInt(this.groups.reduce((n, g) => (g.mask & banned ? n : n + g.chars.length), 0))
+    );
+  }
+
+  private power(banned: number, r: number): bigint {
+    let row = this.pow.get(banned);
+    if (!row) {
+      row = [1n];
+      this.pow.set(banned, row);
+    }
+    while (row.length <= r) row.push(row[row.length - 1] * this.allowed[banned]);
+    return row[r];
+  }
+
+  /** Number of length-r completions that cover every class not already in `covered`. */
+  count(r: number, covered: number): bigint {
+    const key = `${r},${covered}`;
+    const hit = this.memo.get(key);
+    if (hit !== undefined) return hit;
+    const missing = this.full & ~covered;
+    let total = 0n;
+    for (let sub = missing; ; sub = (sub - 1) & missing) {
+      let parity = 0;
+      for (let m = sub; m; m &= m - 1) parity ^= 1;
+      total += parity ? -this.power(sub, r) : this.power(sub, r);
+      if (sub === 0) break;
+    }
+    this.memo.set(key, total);
+    return total;
+  }
+
+  sample(length: number): string {
+    let covered = 0;
+    let out = "";
+    for (let pos = 0; pos < length; pos++) {
+      const rem = length - pos - 1;
+      const weights = this.groups.map(
+        (g) => BigInt(g.chars.length) * this.count(rem, covered | g.mask)
+      );
+      let r = randBigIntBelow(weights.reduce((a, b) => a + b, 0n));
+      let i = 0;
+      while (r >= weights[i]) r -= weights[i++];
+      const g = this.groups[i];
+      out += g.chars[randInt(g.chars.length)];
+      covered |= g.mask;
+    }
+    return out;
+  }
+}
+
+/** log2 of the number of length-n strings over `combinedPool` containing >= 1 char of every class. */
 export function classConstrainedEntropyBits(
   pools: readonly (readonly string[])[],
   combinedPool: readonly string[],
   length: number
 ): number {
-  const n = BigInt(length);
-  let total = 0n;
-  for (let mask = 0; mask < 1 << pools.length; mask++) {
-    const banned = new Set<string>();
-    let parity = 0;
-    pools.forEach((pool, i) => {
-      if (mask & (1 << i)) {
-        parity ^= 1;
-        pool.forEach((c) => banned.add(c));
-      }
-    });
-    const allowed = BigInt(combinedPool.filter((c) => !banned.has(c)).length);
-    total += parity ? -(allowed ** n) : allowed ** n;
-  }
+  const total = new ClassCoverageSpace(pools, combinedPool).count(length, 0);
   return total > 0n ? log2BigInt(total) : 0;
 }
 
