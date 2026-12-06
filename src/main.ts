@@ -91,6 +91,7 @@ let currentReport: EntropyReport | null = null;
 const undoStack: HistorySnapshot[] = [];
 const MAX_UNDO = 30;
 let currentOutputCommitted = false;
+let currentOutputMode: CredentialType | null = null;
 let generationSeq = 0;
 
 let pwdOptions: PasswordOptions = getJSONObject(STORAGE_KEYS.passwordOpts, DEFAULT_PASSWORD_OPTIONS);
@@ -190,9 +191,9 @@ function updateUndoButtons(): void {
 }
 
 function pushUndoSnapshot(): void {
-  if (!currentOutput || !currentOutputCommitted || activeMode === "audit") return;
+  if (!currentOutput || !currentOutputCommitted || !currentOutputMode) return;
   undoStack.unshift({
-    mode: activeMode as CredentialType,
+    mode: currentOutputMode,
     value: currentOutput,
     report: currentReport,
   });
@@ -200,8 +201,13 @@ function pushUndoSnapshot(): void {
   updateUndoButtons();
 }
 
-function applyOutputDisplay(value: string, report: EntropyReport | null): void {
+function applyOutputDisplay(
+  value: string,
+  report: EntropyReport | null,
+  mode: CredentialType | null
+): void {
   currentOutput = value;
+  currentOutputMode = mode;
   currentReport = report;
   renderSyntaxOutput(value);
   renderStrengthReport(report);
@@ -437,7 +443,7 @@ async function doGenerate(recordHistory = true): Promise<void> {
   // Drop results superseded by a newer request or a tab switch (async passphrase loads).
   if (seq !== generationSeq || activeMode !== mode) return;
   pushUndoSnapshot();
-  applyOutputDisplay(value, report);
+  applyOutputDisplay(value, report, mode);
   currentOutputCommitted = recordHistory;
 
   if (recordHistory && !isPrivateMode) {
@@ -452,7 +458,7 @@ function handleUndo(): void {
   const [prev] = undoStack.splice(idx, 1);
   generationSeq++;
   updateUndoButtons();
-  applyOutputDisplay(prev.value, prev.report);
+  applyOutputDisplay(prev.value, prev.report, prev.mode);
   currentOutputCommitted = true;
   flashToast("Restored previous output", "info");
   announce("Restored previous output");
@@ -579,6 +585,7 @@ async function triggerPanicWipe(): Promise<void> {
   undoStack.length = 0;
   updateUndoButtons();
   currentOutput = "";
+  currentOutputMode = null;
   currentReport = null;
   byId("passwordOutput").replaceChildren();
   byId("phoneticDrawer").classList.add("hidden");
