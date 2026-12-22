@@ -1,4 +1,9 @@
-# PassG (2027 Edition) — Secure Passwords, Passphrases, Secrets & Audit
+<!-- Epic Header -->
+<div align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&height=180&color=gradient&customColorList=12&text=PassG%20v2.0&fontColor=fff&fontSize=35&animation=fadeIn&fontAlignY=35&desc=Zero-Knowledge%20Password%20%26%20Entropy%20Security%20Suite&descAlignY=55&descSize=15" alt="Header"/>
+</div>
+
+# PassG (v2.0.0) — Secure Passwords, Passphrases, Secrets & Audit
 
 PassG is a 100% client-side, air-gapped cryptographic security instrument engineered with **Vite**, **TypeScript**, **Web Crypto**, **OKLCH CSS Color Level 4**, and zero external runtime dependencies. Generate high-entropy passwords, EFF/BIP-39 passphrases, pronounceable secrets, developer tokens, and platform-safe usernames—or audit existing credentials completely offline.
 
@@ -57,4 +62,9 @@ Licensed under the MIT License — see [LICENSE](LICENSE) (`© 2027 Tushar Basak
 
 ---
 
-**Tushar Basak** — Cybersecurity Analyst ([GitHub](https://github.com/tusharbasak97))
+**Tushar Basak** — Cybersecurity Analyst ([Portfolio](https://tusharbasak.vercel.app/) · [Link in Bio](https://tusharbasak97.github.io/link-in-bio-website-dark/) · [LinkedIn](https://www.linkedin.com/in/tusharbasak97/) · [GitHub](https://github.com/tusharbasak97))
+
+<!-- Epic Footer -->
+<div align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=12&height=100&section=footer&animation=twinkling" alt="Footer"/>
+</div>

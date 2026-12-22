@@ -1,7 +1,9 @@
 /* TEAM */
 Author & Cybersecurity Analyst: Tushar Basak
 GitHub: https://github.com/tusharbasak97
-Portfolio: https://bit.ly/m/DataBasak
+Portfolio: https://tusharbasak.vercel.app/
+Link-in-Bio: https://tusharbasak97.github.io/link-in-bio-website-dark/
+LinkedIn: https://www.linkedin.com/in/tusharbasak97/
 Location: India
 
 /* THANKS */
